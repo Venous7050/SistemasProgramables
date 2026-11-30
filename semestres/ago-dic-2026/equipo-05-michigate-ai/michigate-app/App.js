@@ -1,6 +1,6 @@
-// =========================================================================
+ // =========================================================================
 // Proyecto: MichiGate - Hogar Inteligente para Mascotas
-// Archivo: App.js
+// Archivo: App.js (Estilo iOS / Apple Home - Mosquitto Local)
 // =========================================================================
 
 import { Buffer } from 'buffer';
@@ -8,7 +8,7 @@ import process from 'process';
 global.Buffer = Buffer;
 global.process = process;
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
   Text,
@@ -18,11 +18,11 @@ import {
   SafeAreaView,
   StatusBar,
   Switch,
-  Platform,
 } from 'react-native';
 import mqtt from 'mqtt';
 
-const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
+// CAMBIA "TU_IP_AQUI" POR LA DIRECCIÓN IPv4 DE TU PC (ej. ws://192.168.100.18:9001)
+const BROKER_URL = 'ws://192.168.1.11:9001';
 
 export default function App() {
   const [client, setClient] = useState(null);
@@ -39,9 +39,11 @@ export default function App() {
   const [luzAmbiente, setLuzAmbiente] = useState('apagar');
   const [historial, setHistorial] = useState([]);
 
+  const ignorarEcoServo = useRef(false);
+
   const registrarActividad = (titulo, subtitulo) => {
     const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setHistorial((prev) => [{ id: Date.now().toString(), titulo, subtitulo, hora }, ...prev.slice(0, 7)]);
+    setHistorial((prev) => [{ id: Date.now().toString() + Math.random(), titulo, subtitulo, hora }, ...prev.slice(0, 7)]);
   };
 
   useEffect(() => {
@@ -54,12 +56,13 @@ export default function App() {
 
     mqttClient.on('connect', () => {
       setConectado(true);
-      registrarActividad('Sistema en línea', 'Conectado a MichiGate Cloud');
+      registrarActividad('Sistema en línea', 'Conectado a Mosquitto local');
       mqttClient.subscribe([
         'michigate/ultrason',
         'michigate/rfid',
         'michigate/ir',
         'michigate/ia/decision',
+        'michigate/servo/cmd',
       ]);
     });
 
@@ -72,7 +75,6 @@ export default function App() {
           setProximidad(dist < 30 ? `Cerca (${dist} cm)` : 'Despejado');
         }
       } else if (topic === 'michigate/rfid') {
-        // Traducimos el UID técnico a un mensaje amigable de llave inteligente
         setUltimoAcceso('Llave de collar reconocida');
         registrarActividad('Identificación exitosa', `Collar detectado (${payload})`);
       } else if (topic === 'michigate/ir') {
@@ -84,6 +86,17 @@ export default function App() {
       } else if (topic === 'michigate/ia/decision') {
         setUltimoAcceso(payload);
         registrarActividad('Visión Inteligente', payload);
+      } else if (topic === 'michigate/servo/cmd') {
+        const abierta = payload === 'abrir';
+        setPuertaAbierta(abierta);
+        if (ignorarEcoServo.current) {
+          ignorarEcoServo.current = false;
+        } else {
+          registrarActividad(
+            abierta ? 'Puerta abierta por IA' : 'Puerta cerrada por IA',
+            'Control automático del sistema'
+          );
+        }
       }
     });
 
@@ -103,6 +116,7 @@ export default function App() {
 
   const handleTogglePuerta = () => {
     const nuevoEstado = !puertaAbierta;
+    ignorarEcoServo.current = true;
     setPuertaAbierta(nuevoEstado);
     enviarComando('michigate/servo/cmd', nuevoEstado ? 'abrir' : 'cerrar');
     registrarActividad(
@@ -202,7 +216,6 @@ export default function App() {
         {/* Controles agrupados estilo Ajustes de iOS */}
         <Text style={styles.sectionHeader}>AMBIENTE Y SEGURIDAD</Text>
         <View style={styles.iosGroup}>
-          {/* Fila 1: Switch de Alerta Sonora */}
           <View style={styles.iosRow}>
             <View style={styles.rowLeft}>
               <View style={[styles.miniIcon, { backgroundColor: '#FF9500' }]}>
@@ -223,7 +236,6 @@ export default function App() {
 
           <View style={styles.separator} />
 
-          {/* Fila 2: Segmented Control para Iluminación */}
           <View style={styles.iosRowColumn}>
             <View style={styles.rowLeft}>
               <View style={[styles.miniIcon, { backgroundColor: '#5856D6' }]}>
@@ -252,7 +264,7 @@ export default function App() {
           </View>
         </View>
 
-        {/* Actividad Reciente (En lugar de consola de terminal) */}
+        {/* Actividad Reciente */}
         <Text style={styles.sectionHeader}>ACTIVIDAD RECIENTE</Text>
         <View style={styles.iosGroup}>
           {historial.length === 0 ? (

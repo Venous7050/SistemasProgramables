@@ -1,4 +1,4 @@
-# MichiGate AI - Sprint 2 (servidor + IA)  -  version 2
+# MichiGate AI - Sprint 2 (servidor + IA)  -  version 2.1
 # camara (MQTT) -> YOLO detecta gato -> valida RFID -> actuadores -> Firebase
 #   * Gato + etiqueta RFID autorizada reciente  -> LED verde + servo abre  ("autorizado")
 #   * Gato sin etiqueta autorizada              -> LED rojo + buzzer corto ("denegado")
@@ -14,7 +14,7 @@ import paho.mqtt.client as mqtt
 from ultralytics import YOLO
 
 # ---------- Configuracion ----------
-BROKER = "192.168.100.18"           # Mosquitto corre en esta misma PC
+BROKER = "127.0.0.1"           # Mosquitto corre en esta misma PC
 PUERTO = 1883
 TOPIC_FRAME = "michigate/cam/frame"
 TOPIC_RFID = "michigate/rfid"
@@ -27,7 +27,7 @@ CLASE_GATO = 15                # indice de "cat" en COCO
 CONFIANZA = 0.40
 SEGUNDOS_SIN_GATO = 3          # sin gato este tiempo -> cerrar y apagar
 VENTANA_RFID = 10              # una lectura RFID vale este numero de segundos
-AUTORIZADOS = {"89DAD3E6"}     # UID de la etiqueta del collar del gato
+AUTORIZADOS = {"0978153A", "89DAD3E6"}  # UIDs autorizados
 
 CARPETA = "capturas"
 LOG = "log_decisiones.txt"
@@ -87,6 +87,11 @@ def rgb565_a_bgr(datos):
     return np.dstack((b, g, r)).astype(np.uint8)
 
 
+def gray_a_bgr(datos):
+    gray = np.frombuffer(datos, dtype=np.uint8).reshape(ALTO, ANCHO)
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+
 def on_connect(client, userdata, *args):
     registrar("Conectado al broker (frames y RFID)")
     client.subscribe(TOPIC_FRAME)
@@ -100,10 +105,16 @@ def on_message(client, userdata, msg):
         t_uid = time.time()
         print("RFID leido:", ultimo_uid)
         return
-    if len(msg.payload) != ANCHO * ALTO * 2:
-        print("Frame con tamano inesperado:", len(msg.payload))
+
+    tam = len(msg.payload)
+    if tam == ANCHO * ALTO:
+        ultimo_frame = gray_a_bgr(msg.payload)
+    elif tam == ANCHO * ALTO * 2:
+        ultimo_frame = rgb565_a_bgr(msg.payload)
+    else:
+        print("Frame con tamano inesperado:", tam)
         return
-    ultimo_frame = rgb565_a_bgr(msg.payload)
+
     frame_nuevo = True
     contador += 1
 
@@ -130,10 +141,12 @@ def aplicar(estado, uid, conf):
         registrar("GATO (conf %.2f) + RFID %s -> AUTORIZADO: LED verde, servo abre" % (conf, uid))
         cliente.publish(TOPIC_LED, "verde")
         cliente.publish(TOPIC_SERVO, "abrir")
+        cliente.publish("michigate/ia/decision", "Gato autorizado (%.0f%%)" % (conf * 100))
     else:
         registrar("GATO (conf %.2f) sin RFID autorizado (%s) -> DENEGADO: LED rojo, buzzer" % (conf, uid))
         cliente.publish(TOPIC_LED, "rojo")
         cliente.publish(TOPIC_BUZZER, "1")
+        cliente.publish("michigate/ia/decision", "Gato no autorizado (%.0f%%)" % (conf * 100))
     subir_firebase(uid or "desconocido", estado)
 
 

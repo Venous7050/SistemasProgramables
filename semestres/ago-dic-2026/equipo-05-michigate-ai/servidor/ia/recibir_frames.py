@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 import paho.mqtt.client as mqtt
 
-BROKER = "172.20.10.14"      # IP de la PC con Mosquitto
+BROKER = "192.168.1.11"      # IP de la PC con Mosquitto
 PUERTO = 1883
 TOPIC_FRAME = "michigate/cam/frame"
 ANCHO, ALTO = 320, 240
