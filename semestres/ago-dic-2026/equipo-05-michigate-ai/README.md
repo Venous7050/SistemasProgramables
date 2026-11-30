@@ -11,23 +11,6 @@
 
 ---
 
-##  Tabla de Contenidos
-
-- [Características Principales](#-características-principales)
-- [Arquitectura del Sistema](#-arquitectura-del-sistema)
-- [Hardware y Materiales](#-hardware-y-materiales)
-- [Estructura del Repositorio](#-estructura-del-repositorio)
-- [Requisitos Previos](#-requisitos-previos)
-- [Instalación y Configuración](#-instalación-y-configuración)
-- [Ejecución del Sistema](#-ejecución-del-sistema)
-- [Flujo de Funcionamiento y Pruebas](#-flujo-de-funcionamiento-y-pruebas)
-- [Problemas Presentados y Soluciones](#-problemas-presentados-y-soluciones)
-- [Trabajo Futuro](#-trabajo-futuro)
-- [Autores y Créditos](#-autores-y-créditos)
-- [Licencia](#-licencia)
-
----
-
 ##  Características Principales
 
 * **Doble Validación de Seguridad:** Requiere coincidencia simultánea entre una credencial RFID registrada (ventana activa de 10 segundos) y la detección de clase `cat` mediante YOLOv8.
