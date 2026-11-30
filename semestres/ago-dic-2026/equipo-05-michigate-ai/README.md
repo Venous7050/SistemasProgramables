@@ -206,15 +206,17 @@ npm install
 
 ---
 
-## 👥 Autores y Créditos
+##  Autores y Créditos
 
 Proyecto desarrollado por el **Equipo 05** para la asignatura de **Sistemas Programables** (Semestre Agosto – Diciembre 2026).
+Hernández Nava Angel Ricardo
+Herrera Hermosillo Uriel Sebastián
 
 * **Carrera:** Ingeniería en Sistemas Computacionales
 * **Institución:** Tecnológico Nacional de México (TecNM) — Instituto Tecnológico de León
 
 ---
 
-## 📄 Licencia
+##  Licencia
 
 Este proyecto fue desarrollado con fines académicos y educativos bajo la licencia **MIT**. Eres libre de usarlo, modificarlo y adaptarlo citando la autoría correspondiente.
