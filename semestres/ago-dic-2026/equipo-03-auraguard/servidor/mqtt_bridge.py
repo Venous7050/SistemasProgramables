@@ -1,7 +1,7 @@
 # ============================================
 # Proyecto:  AuraGuard - Sistema de Seguridad Transportable
 # Archivo:   mqtt_bridge.py
-# Objetivo:  Servidor de IA, auto-desarmado de 30s para autorizados, registro web y Firebase.
+# Objetivo:  Servidor de IA sin retraso de frames, doble confirmacion facial, registro web y Firebase.
 # Equipo:    Equipo 03 - Andre (23240369), Victor (23240496)
 # ============================================
 
@@ -48,19 +48,22 @@ T_ESP32 = "auraguard/estado/esp32"
 T_CAM_ESTADO = "auraguard/estado/cam"
 T_ESTADO_ALARMA = "auraguard/actuadores/alarma/estado"
 T_CMD_ALARMA = "auraguard/actuadores/alarma/cmd"
+T_CMD_SERVO = "auraguard/actuadores/servo/cmd"
+T_CMD_SISTEMA = "auraguard/sistema/cmd"
 T_DECISION = "auraguard/ia/decision"
 
 UMBRAL_DIST = getattr(config, "UMBRAL_DISTANCIA_CM", 30)
-PAUSA_AUTORIZADO_S = 30.0  # Tiempo en segundos que el sistema se apaga al reconocer a alguien registrado
+PAUSA_AUTORIZADO_S = 30.0
 TOTAL_MUESTRAS_REGISTRO = 15
 PUERTO_API_WEB = 5050
 
-frames = queue.Queue(maxsize=2)
+frames = queue.Queue(maxsize=1)
 ctx = {"pir": 0, "dist": None, "armado": True, "alarma": "OFF", "trigger": None, "esp32": "?", "cam": "?"}
 fb = None
+mqtt_cliente_global = None
 detector_global = None
 ultima_lectura_fb = 0.0
-rearmar_en = None  # Marca de tiempo Unix para volver a armar automaticamente
+rearmar_en = None
 
 lock_web = threading.Lock()
 ultimo_jpeg_web = None
@@ -121,6 +124,25 @@ def obtener_usuarios_registrados():
                         "muestras": len(fotos),
                     })
     return usuarios
+
+
+def construir_estado_actual():
+    restante = max(0, int(rearmar_en - time.time())) if (not ctx["armado"] and rearmar_en is not None) else 0
+    if ctx["armado"]:
+        etiqueta = "ARMADO"
+    elif restante > 0:
+        etiqueta = f"DESARMADO ({restante}s)"
+    else:
+        etiqueta = "DESARMADO"
+    return {
+        "armado": ctx["armado"],
+        "estado_sistema": etiqueta,
+        "alarma": ctx["alarma"],
+        "distancia_cm": ctx["dist"],
+        "pir": ctx["pir"],
+        "esp32": ctx["esp32"],
+        "cam": ctx["cam"],
+    }
 
 
 def sincronizar_usuarios_firebase():
@@ -209,11 +231,13 @@ class ManejadorWebAPI(BaseHTTPRequestHandler):
                 "registro": estado_copia,
                 "usuarios": obtener_usuarios_registrados(),
                 "cam_estado": ctx["cam"],
+                "estado_actual": construir_estado_actual(),
             })
         else:
             self._enviar_json(404, {"error": "Ruta no encontrada"})
 
     def do_POST(self):
+        global rearmar_en
         ruta = urlparse(self.path).path
         largo = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(largo) if largo > 0 else b"{}"
@@ -222,7 +246,30 @@ class ManejadorWebAPI(BaseHTTPRequestHandler):
         except Exception:
             body = {}
 
-        if ruta == "/api/registro/iniciar":
+        if ruta == "/api/sistema/estado":
+            nuevo_armado = bool(body.get("armado", True))
+            ctx["armado"] = nuevo_armado
+            rearmar_en = None
+            ctx["trigger"] = None
+            estado_txt = "ARMADO" if nuevo_armado else "DESARMADO"
+
+            if mqtt_cliente_global is not None:
+                mqtt_cliente_global.publish(T_CMD_SISTEMA, "ARMAR" if nuevo_armado else "DESARMAR")
+                mqtt_cliente_global.publish(T_SISTEMA, estado_txt, retain=True)
+                if not nuevo_armado:
+                    mqtt_cliente_global.publish(T_CMD_ALARMA, "OFF")
+                    mqtt_cliente_global.publish(T_CMD_SERVO, "SUBIR")
+
+            if fb:
+                fb.actualizar_estado({
+                    "armado": nuevo_armado,
+                    "estado_sistema": estado_txt,
+                    "actualizado": datetime.now().isoformat(timespec="seconds"),
+                })
+            log("[WEB] Estado del sistema cambiado manualmente a %s" % estado_txt)
+            self._enviar_json(200, {"ok": True, "estado_actual": construir_estado_actual()})
+
+        elif ruta == "/api/registro/iniciar":
             nombre = limpiar_nombre(body.get("nombre", ""))
             rol = limpiar_nombre(body.get("rol", "")) or "Familiar"
             identificador = limpiar_nombre(body.get("identificador", "")) or "—"
@@ -350,14 +397,15 @@ def on_message(client, userdata, msg):
 
     if t == T_FRAME:
         item = (time.time(), bytes(p))
+        while not frames.empty():
+            try:
+                frames.get_nowait()
+            except queue.Empty:
+                break
         try:
             frames.put_nowait(item)
         except queue.Full:
-            try:
-                frames.get_nowait()
-                frames.put_nowait(item)
-            except (queue.Empty, queue.Full):
-                pass
+            pass
     elif t == T_PIR:
         ctx["pir"] = 1 if p.strip() == b"1" else 0
         if ctx["pir"] == 1 and ctx["armado"]:
@@ -418,16 +466,18 @@ def on_message(client, userdata, msg):
 
 
 def main():
-    global fb, detector_global, rearmar_en
+    global fb, detector_global, rearmar_en, mqtt_cliente_global
     for d in (DIR_CAPTURAS, DIR_LOGS, DIR_AUTORIZADOS):
         os.makedirs(d, exist_ok=True)
 
     detector_global = Detector(DIR_MODELOS, config.UMBRAL_CONFIANZA)
-    log("[IA] Detector en modo '%s'" % detector_global.modo)
+    detector_global.entrenar_y_recargar(DIR_AUTORIZADOS)
+    log("[IA] Detector hibrido listo (LBPH <= %.1f, HOG >= %.0f%%)" % (detector_global.umbral_facial, detector_global.umbral_hog * 100))
     fb = FirebaseLogger(config.FIREBASE_URL)
     iniciar_servidor_web()
 
     cliente = crear_cliente()
+    mqtt_cliente_global = cliente
     cliente.username_pw_set(config.MQTT_USER, config.MQTT_PASS)
     cliente.on_connect = on_connect
     cliente.on_message = on_message
@@ -439,20 +489,24 @@ def main():
         return
     cliente.loop_start()
 
-    historial = deque(maxlen=config.VENTANA)
+    ventana_rapida = min(getattr(config, "VENTANA", 3), 3)
+    confirmacion_rapida = min(getattr(config, "FRAMES_CONFIRMACION", 2), 2)
+    historial_intruso = deque(maxlen=ventana_rapida)
+    historial_aut = deque(maxlen=2)
     ultima_alarma = 0.0
     mostrar = config.MOSTRAR_VENTANA
     log("[SISTEMA] Servidor listo. Esperando frames en '%s'" % T_FRAME)
 
     try:
         while True:
-            # --- REARMADO AUTOMATICO TRAS 30 SEGUNDOS DE PAUSA POR AUTORIZADO ---
             if rearmar_en is not None and time.time() >= rearmar_en:
                 rearmar_en = None
                 ctx["armado"] = True
                 ctx["trigger"] = None
-                historial.clear()
-                cliente.publish(T_SISTEMA, "ARMADO")
+                historial_intruso.clear()
+                historial_aut.clear()
+                cliente.publish(T_CMD_SISTEMA, "ARMAR")
+                cliente.publish(T_SISTEMA, "ARMADO", retain=True)
                 log("[SISTEMA] Pausa de %ds finalizada -> Sistema REARMADO automaticamente" % int(PAUSA_AUTORIZADO_S))
                 if fb:
                     fb.actualizar_estado({
@@ -462,7 +516,7 @@ def main():
                     })
 
             try:
-                ts, jpg = frames.get(timeout=0.2)
+                ts, jpg = frames.get(timeout=0.1)
             except queue.Empty:
                 if mostrar and (cv2.waitKey(1) & 0xFF) == ord("q"):
                     break
@@ -472,7 +526,6 @@ def main():
             if img is None:
                 continue
 
-            # --- MODO REGISTRO INTERACTIVO DESDE LA WEB ---
             with lock_web:
                 registrando = reg_estado["activo"]
                 nombre_reg = reg_estado["nombre"]
@@ -542,7 +595,6 @@ def main():
                         mostrar = False
                 continue
 
-            # --- SI EL SISTEMA ESTA DESARMADO (PAUSA DE 30s O MANUAL), NO EVALUAR INTRUSOS ---
             if not ctx["armado"]:
                 restante = max(0, int(rearmar_en - time.time())) if rearmar_en else 0
                 etiqueta_pausa = f"DESARMADO ({restante}s)" if rearmar_en else "DESARMADO"
@@ -557,7 +609,6 @@ def main():
                         mostrar = False
                 continue
 
-            # --- MODO VIGILANCIA NORMAL (ARMADO) ---
             dets = detector_global.detectar(img)
             ahora = time.time()
             trig = ctx["trigger"]
@@ -570,24 +621,30 @@ def main():
             intrusos = [d for d in dets if not d.get("autorizado", False)]
             autorizados = [d for d in dets if d.get("autorizado", False)]
 
-            # Si detecta a una persona registrada, apaga el sistema por 30 segundos
-            if autorizados:
+            # Requiere 2 frames consecutivos de la misma persona autorizada para desarmar
+            if autorizados and not intrusos:
+                historial_aut.append(autorizados[0].get("persona_id"))
+            else:
+                historial_aut.clear()
+
+            if len(historial_aut) == 2 and historial_aut[0] is not None and historial_aut[0] == historial_aut[1]:
                 nombre_aut = autorizados[0]["nombre"]
                 ctx["armado"] = False
                 rearmar_en = ahora + PAUSA_AUTORIZADO_S
                 ctx["trigger"] = None
-                historial.clear()
+                historial_intruso.clear()
+                historial_aut.clear()
 
-                # Vaciar frames residuales en cola para evitar falsas alarmas inmediatas
                 while not frames.empty():
                     try:
                         frames.get_nowait()
                     except queue.Empty:
                         break
 
-                cliente.publish(T_SISTEMA, "DESARMADO")
+                cliente.publish(T_SISTEMA, "DESARMADO", retain=True)
                 cliente.publish(T_CMD_ALARMA, "OFF")
-                log("[IA] Rostro autorizado (%s): sistema DESARMADO por %ds" % (nombre_aut, int(PAUSA_AUTORIZADO_S)))
+                cliente.publish(T_CMD_SERVO, "SUBIR")
+                log("[IA] Rostro autorizado (%s): sistema DESARMADO por %ds y persiana SUBIDA" % (nombre_aut, int(PAUSA_AUTORIZADO_S)))
 
                 img_b64 = frame_a_base64(anotado)
                 reg_aut = {
@@ -616,8 +673,8 @@ def main():
                         mostrar = False
                 continue
 
-            historial.append(1 if intrusos else 0)
-            confirmado = sum(historial) >= config.FRAMES_CONFIRMACION
+            historial_intruso.append(1 if intrusos else 0)
+            confirmado = sum(historial_intruso) >= confirmacion_rapida
 
             if confirmado and ctx["armado"] and ahora - ultima_alarma >= config.COOLDOWN_S:
                 ultima_alarma = ahora
@@ -636,9 +693,10 @@ def main():
                     "imagen_b64": img_b64,
                 }
                 cliente.publish(T_CMD_ALARMA, "ON")
+                cliente.publish(T_CMD_SERVO, "BAJAR")
                 registro_mqtt = {k: v for k, v in registro.items() if k != "imagen_b64" and v is not None}
                 cliente.publish(T_DECISION, json.dumps(registro_mqtt))
-                log("[ACTUADOR] IA detecta intruso (%s) -> alarma activada" % disparador)
+                log("[ACTUADOR] IA detecta intruso (%s) -> alarma activada y persiana BAJADA (60 s)" % disparador)
                 fb.registrar_evento(int(ahora * 1000), {k: v for k, v in registro.items() if v is not None})
                 fb.actualizar_estado({
                     "ia_ultima_decision": "alarma_ON",
@@ -649,7 +707,7 @@ def main():
                     ruta = os.path.join(DIR_CAPTURAS, "alarma_%s.jpg" % datetime.now().strftime("%Y%m%d_%H%M%S"))
                     cv2.imwrite(ruta, anotado)
                 ctx["trigger"] = None
-                historial.clear()
+                historial_intruso.clear()
             elif trig and not intrusos and not disparador_activo:
                 registro = {
                     "timestamp": datetime.now().isoformat(timespec="seconds"),
