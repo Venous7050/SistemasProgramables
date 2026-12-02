@@ -1,18 +1,19 @@
-# Proyecto: AuraGuard (Sprint 2)
+# Proyecto: AuraGuard (Versión Final)
 
-**Sistema de Seguridad Transportable (Monitoreo, Alerta y Bloqueo) — ESP32-CAM + IA**
+**Sistema de Seguridad Transportable (Monitoreo, Alerta y Bloqueo) — ESP32-CAM + IA + Web**
 
 ---
 
 ## Descripción General
 
-**AuraGuard** es un prototipo didáctico de domótica y seguridad inteligente diseñado para la protección perimetral de accesos. En este **Sprint 2** se incorporó una **ESP32-CAM** que publica frames por **MQTT** hacia un **servidor Python con OpenCV**, el cual detecta personas y **decide si activar la alarma**. La decisión viaja de regreso por MQTT hacia la ESP32 de sensores, cuyos actuadores (servo, zumbador y relé) responden a la orden.
+**AuraGuard** es un prototipo de domótica y seguridad inteligente diseñado para la protección perimetral y el control de accesos. El sistema integra sensores físicos, una cámara **ESP32-CAM**, un **servidor Python con OpenCV** (reconocimiento facial biométrico multiescala) y un **panel web en tiempo real conectado a Firebase** para distinguir entre **personas autorizadas** e **intrusos**, activando actuadores locales y registrando evidencias en la nube.
 
-El sistema trabaja con **dos placas independientes**:
+El sistema trabaja con **cuatro componentes principales**:
 
-* **ESP32 (sensores y actuadores):** PIR, ultrasónico, receptor IR, servo, zumbador y relé. Al detectar algo, avisa por MQTT y pide una foto a la cámara.
-* **ESP32-CAM:** solo funciona como cámara. Publica frames en `auraguard/cam/frame`.
-* **Servidor Python (PC):** recibe el frame, lo procesa con OpenCV, detecta personas y publica la decisión en `auraguard/actuadores/alarma/cmd`.
+* **ESP32 (sensores y actuadores):** PIR, ultrasónico, receptor IR, servo, zumbador y relé. Al detectar presencia, avisa por MQTT y solicita captura a la cámara.
+* **ESP32-CAM:** captura fotogramas (`320×240`) y los publica en `auraguard/cam/frame`.
+* **Servidor Python (PC):** recibe el frame, normaliza iluminación con **CLAHE** y valida la identidad mediante un comparador biométrico multiescala (**HOG + LBP espacial 4×4 + Estructura Z-Score**). Publica la decisión en `auraguard/actuadores/alarma/cmd` y sincroniza los datos con Firebase.
+* **Panel Web (`web/index.html`):** dashboard conectado a Firebase Realtime Database para armar/desarmar el sistema, monitorear sensores en vivo, registrar personas autorizadas (15 muestras guiadas) y gestionar el historial de evidencias.
 
 ---
 
@@ -21,17 +22,17 @@ El sistema trabaja con **dos placas independientes**:
 ```
  Sensores (PIR / Ultrasónico / IR)
               │
-        ESP32 (sensores) ──MQTT──►  Mosquitto  ◄──MQTT── Servidor Python (OpenCV)
-              ▲                   (broker local)                │
-              │                          ▲                      │ detecta persona
-              │                          │                      ▼
-              │                   ESP32-CAM ──frame──►  auraguard/cam/frame
-              │
-              └──── auraguard/actuadores/alarma/cmd = ON ◄── decisión de la IA
-                    (servo + zumbador + relé responden)
+        ESP32 (sensores) ──MQTT──►  Mosquitto  ◄──MQTT── Servidor Python (OpenCV + IA)
+              ▲                   (broker local)                │         │
+              │                          ▲                      │         ├──► Firebase RTDB
+              │                          │                      │         │    (Evidencias / Estado)
+              │                   ESP32-CAM ──frame──►  auraguard/cam/frame         │
+              │                                                 │                   ▼
+              └──── auraguard/actuadores/alarma/cmd = ON ◄──────┘            Panel Web (index.html)
+                    (servo + zumbador + relé responden)                      (Control y Registro Facial)
 ```
 
-**Flujo:** sensor detecta → la ESP32 pide foto → la ESP32-CAM publica el frame → el servidor lo procesa → la IA decide → la ESP32 activa los actuadores.
+**Flujo:** sensor detecta → la ESP32 pide foto → la ESP32-CAM publica el frame → el servidor evalúa identidad facial → si es autorizado mantiene alarma apagada; si es intruso activa actuadores y sube evidencia a Firebase.
 
 ---
 
@@ -51,71 +52,52 @@ El sistema trabaja con **dos placas independientes**:
 
 ---
 
-## Evidencia del Circuito Físico
+## Evidencia del Circuito Físico y Carcasa Final
 
-*Montaje de componentes en protoboard para validación de hardware.*
+*Montaje de componentes en protoboard para validación de hardware (Sprint 1).*
 
 ![Circuito del Sprint 1](Circuito.jpg)
 
-*Montaje con las dos placas: ESP32 de sensores y actuadores + ESP32-CAM.*
+*Integración de las dos placas: ESP32 de sensores/actuadores + ESP32-CAM (Sprint 2).*
 
 ![Montaje Sprint 2](docs/evidencias/s2_montaje.jpg)
 
+*Carcasa final ensamblada en madera con sensor PIR, ultrasónico HC-SR04 y ESP32-CAM integrados.*
+
+![Carcasa Final](docs/evidencias/final_carcasa.jpg)
+
 ---
 
-## Evidencia: Datos llegando al Broker MQTT
+## Evidencia: Reconocimiento Facial y Panel Web
+
+*Panel web en vivo mostrando telemetría de sensores, estado de nodos y reconocimiento positivo de usuario autorizado.*
+
+![Panel Web Autorizado](docs/evidencias/final_web_autorizado.jpg)
+
+*Detección de intruso por la IA, activación automática de alarma y registro en el historial de evidencias en Firebase.*
+
+![Panel Web Intruso](docs/evidencias/final_web_intruso.jpg)
+
+---
+
+## Evidencia: Datos en Broker MQTT y Logs de Decisión
 
 *Consola de Mosquitto mostrando los tópicos de sensores, estado y cámara.*
 
 ![Consola MQTT](docs/evidencias/s2_cam_mqtt.png)
 
----
-
-## Evidencia: Frame procesado por OpenCV
-
-*Frame de la ESP32-CAM procesado por el servidor, con la persona detectada.*
-
-![Frame procesado por OpenCV](docs/evidencias/s2_frame_opencv.jpg)
-
----
-
-## Evidencia: Log frame recibido → IA detecta → actuador activado
-
-*Salida del servidor (`servidor/logs/decisiones.log`).*
+*Salida del servidor (`servidor/logs/decisiones.log`) durante la validación biométrica:*
 
 ```
-2026-11-13 [02:05:00] [MQTT] Conectado al broker localhost:1883
-2026-11-13 [02:05:00] [ESTADO] Sistema ARMADO
-2026-11-13 [02:05:00] [ESTADO] ESP32 ONLINE
-2026-11-13 [02:05:00] [ESTADO] ESP32-CAM ONLINE
+2026-12-01 [MQTT] Conectado al broker localhost:1883
+2026-12-01 [ESTADO] Sistema ARMADO
+2026-12-01 [ESTADO] ESP32 ONLINE
+2026-12-01 [ESTADO] ESP32-CAM ONLINE
 ...
-2026-11-13 [02:07:49] [FRAME] #84 320x240 150.0 KB -> [IA] 0 persona(s) (haar, 31 ms)
-2026-11-13 [02:07:51] [FRAME] #85 320x240 150.0 KB -> [IA] 1 persona(s) (haar, 39 ms)
-2026-11-13 [02:07:53] [FRAME] #86 320x240 150.0 KB -> [IA] 1 persona(s) (haar, 46 ms)
-2026-11-13 [02:07:53] [ACTUADOR] IA detecta persona (disparador: PATRULLA) -> publico auraguard/actuadores/alarma/cmd = ON  => alarma activada
+2026-12-01 [FRAME] #42 320x240 -> [IA] Andre Paulin (86%) - ACCESO AUTORIZADO
+2026-12-01 [FRAME] #89 320x240 -> [IA] INTRUSO (64%)
+2026-12-01 [ACTUADOR] IA detecta intruso -> publico auraguard/actuadores/alarma/cmd = ON => alarma activada
 ```
-
-*Captura de la consola con la decisión de la IA:*
-
-![Log de decisión](docs/evidencias/s2_log_decision.png)
-
-*Frame guardado automáticamente al activarse la alarma:*
-
-![Alarma activada por IA](docs/evidencias/s2_alarma_ia.jpg)
-
----
-
-## Evidencia: Falsa alarma descartada
-
-*El sensor se activó pero la IA no vio a nadie en cámara, por lo que no se activó la alarma.*
-
-```
-2026-11-13 [02:09:07] [FRAME] #123 320x240 150.0 KB -> [IA] 0 persona(s) (haar, 23 ms)
-2026-11-13 [02:09:08] [FRAME] #124 320x240 150.0 KB -> [IA] 0 persona(s) (haar, 16 ms)
-2026-11-13 [02:09:08] [IA] Disparo de PIR sin persona en camara: falsa alarma DESCARTADA
-```
-
-![Falsa alarma descartada](docs/evidencias/s2_falsa_alarma.png)
 
 ---
 
@@ -130,12 +112,16 @@ equipo-03-Andre-Victor/
 │   ├── cam/                  ← ESP32-CAM (main.py y camara.py)
 │   └── pruebas/              ← test de cámara, decodificador IR, versión Sprint 1
 ├── servidor/
-│   ├── mqtt_bridge.py        ← recibe frames, decide y publica al actuador
-│   ├── ia/detector.py        ← detección con OpenCV (Haar / SSD)
-│   ├── firebase_logger.py    ← registro de decisiones (opcional)
+│   ├── mqtt_bridge.py        ← recibe frames, evalúa identidad y publica al actuador
+│   ├── ia/detector.py        ← reconocimiento facial multiescala (HOG + LBP + Z-Score)
+│   ├── firebase_logger.py    ← sincronización de telemetría, usuarios y evidencias
+│   ├── modelos/              ← plantillas biométricas y etiquetas generadas
+│   ├── autorizados/          ← muestras faciales registradas (15 fotos/persona)
 │   └── requirements.txt
+├── web/
+│   └── index.html            ← panel web en vivo, registro facial e historial
 ├── firebase/                 ← reglas.json y esquema.md
-├── docs/evidencias/          ← capturas del Sprint 2
+├── docs/evidencias/          ← capturas y fotografías del proyecto
 └── README.md
 ```
 
@@ -143,26 +129,28 @@ equipo-03-Andre-Victor/
 
 ## Cómo Ejecutar
 
-1. **Broker:** `"C:\Program Files\mosquitto\mosquitto.exe" -c C:\mosquitto.conf -v`
+1. **Broker MQTT:** `"C:\Program Files\mosquitto\mosquitto.exe" -c C:\mosquitto.conf -v`
 2. **ESP32 de sensores:** subir `firmware/main.py`, la carpeta `hal/` y un `config.py` creado desde `config.example.py`.
 3. **ESP32-CAM:** subir `firmware/cam/main.py` (como `main.py`), `camara.py` y su `config.py`.
 4. **Servidor de IA:**
-   ```
+   ```bash
    cd servidor
    py -m pip install -r requirements.txt
    py mqtt_bridge.py
    ```
+5. **Panel Web:** abrir `web/index.html` en el navegador.
 
 ---
 
-## Estado del Sprint 2
+## Estado Final del Proyecto
 
 - [x] ESP32-CAM publicando frames por MQTT
 - [x] ESP32 suscrita a tópicos de comando (servo, relé, zumbador, alarma, sistema)
-- [x] Servidor Python recibiendo frames con OpenCV
-- [ ] Detección → alarma probada de extremo a extremo
-- [ ] Decisiones de la IA registradas en Firebase
-- [ ] Carcasa iniciada (protoboard fijo y orificio para la cámara)
+- [x] Reconocimiento facial multiescala (autorizados vs. intrusos) con OpenCV
+- [x] Detección → alarma probada de extremo a extremo
+- [x] Decisiones de la IA, telemetría y evidencias sincronizadas en Firebase
+- [x] Panel web completo con registro facial guiado y gestión de historial
+- [x] Carcasa física terminada e integrada
 
 ---
 
@@ -174,3 +162,4 @@ equipo-03-Andre-Victor/
 |---|---|
 | Andre | 23240369 |
 | Victor | 23240496 |
+````[cite: 1, 2, 3]
