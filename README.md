@@ -38,42 +38,42 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 
 | # | Proyecto | Descripción | Integrantes | Carpeta | Video |
 |---|---------|-------------|-------------|---------|-------|
-| 01 | **cineSphere 4D** | Sistema de efectos de cine en casa | Becerra Godínez Cristofer · Ramos López Héctor · Aguirre García Gabriel | [📁](semestres/ago-dic-2026/equipo-01-cinesphere4d) | — |
-| 02 | **LSM** | Interpretación en tiempo real | González Hernández Mayra Nayelli | [📁](semestres/ago-dic-2026/equipo-02-lsm) | — |
-| 03 | **AuraGuard** | Protección acceso ventana | García Hernández Victor · González Paulin Andre | [📁](semestres/ago-dic-2026/equipo-03-auraguard) | — |
-| 04 | **MasaViva** | Incubadora masa madre | Troncoso Ponce Christopher · Vázquez Ortega Juan Pablo | [📁](semestres/ago-dic-2026/equipo-04-masaviva) | — |
-| 05 | **MichiGate AI** | Puerta inteligente con collar | Hernández Nava Angel · Herrera Hermosillo Uriel | [📁](semestres/ago-dic-2026/equipo-05-michigate-ai) | — |
-| 06 | **MOTO SOS** | Casco de rescate inmediato | Fernández Guerrero Cristobal · García Silva Emmanuel · Martínez Coronado Alan | [📁](semestres/ago-dic-2026/equipo-06-motoSOS) | — |
-| 07 | **OMNISERVE** | Estación de bebidas | Anguiano Contreras Joshua · Méndez Martínez Diego | [📁](semestres/ago-dic-2026/equipo-07-omniserve) | — |
-| 08 | **PETCARE** | Estación alimento e hidratación mascotas | Flores Valencia Isaac · Padilla De La Cruz Brandon · Padilla López Lidia | [📁](semestres/ago-dic-2026/equipo-08-petcare) | — |
-| 09 | **SafeDrop** | Buzón inteligente | Medina Rivas Alan · Ojeda Cabrera Victor Hugo | [📁](semestres/ago-dic-2026/equipo-09-safedrop) | — |
+| 01 | **cineSphere 4D** | Sistema de efectos de cine en casa | Becerra Godínez Cristofer · Ramos López Héctor · Aguirre García Gabriel | [📁](semestres/ago-dic-2026/equipo-01-cinesphere4d) | Entregado |
+| 02 | **LSM** | Interpretación en tiempo real | González Hernández Mayra Nayelli | [📁](semestres/ago-dic-2026/equipo-02-lsm) | Se requiere hacer PR |
+| 03 | **AuraGuard** | Protección acceso ventana | García Hernández Victor · González Paulin Andre | [📁](semestres/ago-dic-2026/equipo-03-auraguard) | Se requiere hacer PR |
+| 04 | **MasaViva** | Incubadora masa madre | Troncoso Ponce Christopher · Vázquez Ortega Juan Pablo | [📁](semestres/ago-dic-2026/equipo-04-masaviva) | Entregado |
+| 05 | **MichiGate AI** | Puerta inteligente con collar | Hernández Nava Angel · Herrera Hermosillo Uriel | [📁](semestres/ago-dic-2026/equipo-05-michigate-ai) | Se requiere hacer PR |
+| 06 | **MOTO SOS** | Casco de rescate inmediato | Fernández Guerrero Cristobal · García Silva Emmanuel · Martínez Coronado Alan | [📁](semestres/ago-dic-2026/equipo-06-motoSOS) | CALIFICADO |
+| 07 | **OMNISERVE** | Estación de bebidas | Anguiano Contreras Joshua · Méndez Martínez Diego | [📁](semestres/ago-dic-2026/equipo-07-omniserve) | Entregado |
+| 08 | **PETCARE** | Estación alimento e hidratación mascotas | Flores Valencia Isaac · Padilla De La Cruz Brandon · Padilla López Lidia | [📁](semestres/ago-dic-2026/equipo-08-petcare) | CALIFICADO |
+| 09 | **SafeDrop** | Buzón inteligente | Medina Rivas Alan · Ojeda Cabrera Victor Hugo | [📁](semestres/ago-dic-2026/equipo-09-safedrop) | Entregado |
 | 10 | **SmartClass** | Asistencia con biométricos | Carrillo Gómez Aldo · Torres Uribe Juan Daniel | [📁](semestres/ago-dic-2026/equipo-10-smartclass) |Entregado |
-| 11 | **Por definir** | Sígueme (posible) | Campos Govea Johan · González Valderrama Carla · Morales Vega Diego · Torres Juárez Fabián | [📁](semestres/ago-dic-2026/equipo-11-por-definir-h7) | — |
+| 11 | **Nautilus** | Detección y extracción de aceite | Campos Govea Johan · González Valderrama Carla · Morales Vega Diego · Torres Juárez Fabián | [📁](semestres/ago-dic-2026/equipo-11-por-definir-h7) | Se requiere hacer PR y actualizar el titulo |
 
 #### 🕙 Horario 10
 
 | # | Proyecto | Descripción | Integrantes | Carpeta | Video |
 |---|---------|-------------|-------------|---------|-------|
-| 12 | **AuraBot** | Monitoreo Ergonómico | Barroso García Braulio · Sandoval Cuevas Pedro · Taboada Ramírez Salvador | [📁](semestres/ago-dic-2026/equipo-12-aurabot) | — |
-| 13 | **BikeSafe** | Bici estacionamiento inteligente | Sandoval Cabrera Oscar · Talamantes Santiago Diego | [📁](semestres/ago-dic-2026/equipo-13-bikesafe) | — |
-| 14 | **EcoClasifica** | Basurero inteligente | Tiquet Andrade Ariel · Torres Rodríguez Franco | [📁](semestres/ago-dic-2026/equipo-14-ecoclasifica) | — |
-| 15 | **ElfFactory** | Villa navideña | Espinoza Ramírez Luis · Ramírez Bravo Fátima · Rodríguez Pérez Eduardo | [📁](semestres/ago-dic-2026/equipo-15-elffactory) | — |
-| 16 | **MARC5** | Manipulador 5 ejes | Hernández Hernández José Manuel · Sepúlveda Becerra Frida · Silva Sánchez Enrique | [📁](semestres/ago-dic-2026/equipo-16-marc5) | — |
-| 17 | **PIE DIAFOOT** | Detección de pie diabético | Ángeles Pérez Danna · López Estrada Andrea · Moreno Gómez Geovanni | [📁](semestres/ago-dic-2026/equipo-17-piediadiafoot) | — |
-| 18 | **SIPME** | Préstamo material electrónico | Ramírez Ramos Christian · Salcedo Olivares Fernando · Sánchez Arista Diego | [📁](semestres/ago-dic-2026/equipo-18-sipme) | — |
+| 12 | **AuraBot** | Monitoreo Ergonómico | Barroso García Braulio · Sandoval Cuevas Pedro · Taboada Ramírez Salvador | [📁](semestres/ago-dic-2026/equipo-12-aurabot) | Entregado |
+| 13 | **BikeSafe** | Bici estacionamiento inteligente | Sandoval Cabrera Oscar · Talamantes Santiago Diego | [📁](semestres/ago-dic-2026/equipo-13-bikesafe) | Entregado |
+| 14 | **EcoClasifica** | Basurero inteligente | Tiquet Andrade Ariel · Torres Rodríguez Franco | [📁](semestres/ago-dic-2026/equipo-14-ecoclasifica) | Entregado |
+| 15 | **ElfFactory** | Villa navideña | Espinoza Ramírez Luis · Ramírez Bravo Fátima · Rodríguez Pérez Eduardo | [📁](semestres/ago-dic-2026/equipo-15-elffactory) | No entregaron |
+| 16 | **MARC5** | Manipulador 5 ejes | Hernández Hernández José Manuel · Sepúlveda Becerra Frida · Silva Sánchez Enrique | [📁](semestres/ago-dic-2026/equipo-16-marc5) | Entregado |
+| 17 | **PIE DIAFOOT** | Detección de pie diabético | Ángeles Pérez Danna · López Estrada Andrea · Moreno Gómez Geovanni | [📁](semestres/ago-dic-2026/equipo-17-piediadiafoot) | CALIFICADO |
+| 18 | **SIPME** | Préstamo material electrónico | Ramírez Ramos Christian · Salcedo Olivares Fernando · Sánchez Arista Diego | [📁](semestres/ago-dic-2026/equipo-18-sipme) | CALIFICADO |
 | 19 | **SmartLocker** | Casillero caja fuerte acceso biométrico | Martínez Bárcenas Carlos · Mora Vázquez Christian · Muñoz Vázquez César | [📁](semestres/ago-dic-2026/equipo-19-smartlocker) | — |
-| 20 | **Por definir** | Por definir | Martínez Caudillo Diego · Salazar García Angel | [📁](semestres/ago-dic-2026/equipo-20-por-definir-h10) | — |
+| 20 | **BlindSpot** | Para vehiculos | Martínez Caudillo Diego · Salazar García Angel | [📁](semestres/ago-dic-2026/equipo-20-por-definir-h10) | — |
 
 #### 🕛 Horario 12
 
 | # | Proyecto | Descripción | Integrantes | Carpeta | Video |
 |---|---------|-------------|-------------|---------|-------|
-| 21 | **K9 Rescue Cam** | Perchera de exploración canina | Lagos Guerrero Monserrat · Vargas Martínez Ian | [📁](semestres/ago-dic-2026/equipo-21-k9rescuecam) | — |
-| 22 | **MeowGuard** | Control ratones y cucarachas | Moreno Torres Mónica · Niño Cabrera Leonardo | [📁](semestres/ago-dic-2026/equipo-22-meowguard) | — |
+| 21 | **K9 Rescue Cam** | Perchera de exploración canina | Lagos Guerrero Monserrat · Vargas Martínez Ian | [📁](semestres/ago-dic-2026/equipo-21-k9rescuecam) | ENTREGADO |
+| 22 | **MeowGuard** | Control ratones y cucarachas | Moreno Torres Mónica · Niño Cabrera Leonardo | [📁](semestres/ago-dic-2026/equipo-22-meowguard) | CALIFICADO |
 | 23 | **OmniDock** | Alcancía biométrica discapacidad visual | Domínguez Zendejas Israel · Fernández Olmos Jesús · Rocha Manzano Emilio | [📁](semestres/ago-dic-2026/equipo-23-omnidock) | — |
-| 24 | **PinkGuard** | Pulsera visión e iluminación | Montoya Chávez Angel · Ríos López Jeremhy · Torres Romero Yoscar | [📁](semestres/ago-dic-2026/equipo-24-pinkguard) | — |
+| 24 | **PinkGuard** | Pulsera visión e iluminación | Montoya Chávez Angel · Ríos López Jeremhy · Torres Romero Yoscar | [📁](semestres/ago-dic-2026/equipo-24-pinkguard) | CALIFICADO |
 | 25 | **PlayBracelet** | Brazalete interactivo de rehabilitación | Cuevas Miranda León · Rivera Romo Alejandro | [📁](semestres/ago-dic-2026/equipo-25-playbracelet) | — |
-| 26 | **TremorControl AI** | Cubierto estabilizador Parkinson | Flores Rodríguez Jorge · Ramírez López Brandon | [📁](semestres/ago-dic-2026/equipo-26-tremorcontrol-ai) | — |
+| 26 | **TremorControl AI** | Cubierto estabilizador Parkinson | Flores Rodríguez Jorge · Ramírez López Brandon | [📁](semestres/ago-dic-2026/equipo-26-tremorcontrol-ai) | Se requiere hacer PR |
 
 > 💡 La columna Video se actualiza cuando cada equipo aprueba su PR final.
 > Los links 📁 llevan directo a la carpeta del equipo en el repositorio.
@@ -84,9 +84,9 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 
 *Se actualiza al cierre de cada semestre.*
 
-| Semestre | Proyecto | Equipo | Distinción |
-|----------|---------|--------|------------|
-| _(primer semestre en curso)_ | | | |
+| Proyecto | Integrantes | Video |
+|---|---|---|
+| **MOTO SOS** — Casco de rescate inmediato | Alan Mauricio Martínez Coronado · Emmanuel Alejandro García Silva · Cristobal Guerrero Fernandez | [▶️ Ver video](https://www.youtube.com/watch?v=hwcKtMKxxhQ) |
 
 ---
 

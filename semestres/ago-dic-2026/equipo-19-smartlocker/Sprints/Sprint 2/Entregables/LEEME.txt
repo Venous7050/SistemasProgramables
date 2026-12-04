@@ -1,0 +1,16 @@
+Instrucciones de reconocimiento facial - Sprint 2
+
+Archivos de esta fase:
+- firmware/cam/main.py: firmware de la ESP32-CAM.
+- IA/servidor/IA/reconocer.py: proceso Python de escritorio.
+- IA/servidor/IA/permitidos/INSTRUCCIONES.txt: características de la foto que debe colocarse como autorizado.jpg.
+- requirements.txt: dependencias Python.
+- salida_esperada_reconocimiento_simulada.txt: ejemplo de consola simulado, no es evidencia de ejecucion.
+
+Desde la carpeta Entregables:
+1. Instala Python 3 y ejecuta: py -m pip install -r requirements.txt
+2. Configura CAM_URL en IA/servidor/IA/reconocer.py con la IP vigente de la ESP32-CAM, conservando /foto_ia.
+3. Configura Wi-Fi en firmware/cam/main.py y carga ese archivo a la ESP32-CAM.
+4. Ejecuta: py IA/servidor/IA/reconocer.py
+
+El proceso espera el modo rostro por MQTT, solicita una imagen RGB565 por HTTP, detecta y compara una cara, y publica cmd=1 si la similitud alcanza el umbral 0.29. En las conclusiones del equipo se reportaron 8 aciertos en 15 intentos; esa cifra no se obtuvo al generar el TXT simulado.

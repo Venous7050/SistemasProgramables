@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartLocker – Accesos Firebase</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      background: #1a1d23;
+      color: #e8eaed;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; }
+    .sub { color: #9aa0a6; margin-bottom: 16px; font-size: 0.9rem; }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    button {
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-primary { background: #3b82f6; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    #estado { color: #9aa0a6; font-size: 0.9rem; }
+    #estado.error { color: #f87171; }
+    #estado.ok { color: #4ade80; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #252830;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #333842;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .meta {
+      color: #9aa0a6;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      image-rendering: pixelated;
+      border: 1px solid #444;
+      background: #000;
+      border-radius: 6px;
+      display: block;
+    }
+    .vacio {
+      color: #9aa0a6;
+      padding: 40px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>SmartLocker – Historial de accesos</h1>
+  <p class="sub">Consulta, visualiza y elimina registros de Firebase (<code>accesos</code>).</p>
+
+  <div class="bar">
+    <button class="btn-primary" id="btn" disabled>Consultar</button>
+    <button class="btn-danger" id="btnAll" disabled>Borrar todos</button>
+    <span id="estado">Iniciando sesión anónima…</span>
+  </div>
+
+  <div id="lista" class="grid"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+  import { getDatabase, ref, get, remove } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCxs5Puw7DvXLTz9lriWWo1qZ8sKmboHyk",
+    authDomain: "smartlocker-77c2e.firebaseapp.com",
+    databaseURL: "https://smartlocker-77c2e-default-rtdb.firebaseio.com",
+    projectId: "smartlocker-77c2e",
+    storageBucket: "smartlocker-77c2e.firebasestorage.app",
+    messagingSenderId: "134558554271",
+    appId: "1:134558554271:web:d24a40ae8921216fd72aaa",
+    measurementId: "G-TFKQYDJJB9"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const W = 160, H = 120, FRAME_BYTES = W * H * 2;
+  const btnConsultar = document.getElementById("btn");
+  const btnBorrarTodos = document.getElementById("btnAll");
+
+  function setEstado(texto, tipo = "") {
+    const el = document.getElementById("estado");
+    el.textContent = texto;
+    el.className = tipo;
+  }
+
+  function b64ARgb565(b64) {
+    const limpio = String(b64 || "").trim().replace(/\s/g, "");
+    const bin = atob(limpio);
+    const raw = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+    return raw;
+  }
+
+  function pintarCanvas(canvas, raw) {
+    const ctx = canvas.getContext("2d");
+    canvas.width = W;
+    canvas.height = H;
+    const img = ctx.createImageData(W, H);
+    const d = img.data;
+    for (let i = 0, j = 0; i < raw.length; i += 2, j += 4) {
+      const color = (raw[i] << 8) | raw[i + 1];
+      const r5 = (color >> 11) & 0x1F;
+      const g6 = (color >> 5) & 0x3F;
+      const b5 = color & 0x1F;
+      d[j] = (r5 << 3) | (r5 >> 2);
+      d[j + 1] = (g6 << 2) | (g6 >> 4);
+      d[j + 2] = (b5 << 3) | (b5 >> 2);
+      d[j + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  async function consultar() {
+    btnConsultar.disabled = true;
+    document.getElementById("lista").replaceChildren();
+    setEstado("Consultando Firebase…");
+    try {
+      if (!auth.currentUser) throw new Error("No hay sesión autenticada.");
+      const snap = await get(ref(db, "accesos"));
+      const lista = document.getElementById("lista");
+      if (!snap.exists()) {
+        lista.innerHTML = '<p class="vacio">No hay registros en accesos.</p>';
+        setEstado("Base vacía o sin datos.", "ok");
+        return;
+      }
+      const items = Object.entries(snap.val()).map(([id, v]) => ({ id, ...v }));
+      items.sort((a, b) => String(b.hora || "").localeCompare(String(a.hora || "")));
+      setEstado(items.length + " registro(s) encontrado(s).", "ok");
+
+      for (const item of items) {
+        const card = document.createElement("div");
+        card.className = "card";
+        const titulo = document.createElement("h3");
+        titulo.textContent = item.hora || "(sin hora)";
+        card.appendChild(titulo);
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const partes = [];
+        if (item.metodo) partes.push("Método: " + item.metodo);
+        if (item.formato) partes.push(item.formato);
+        if (item.ancho && item.alto) partes.push(item.ancho + "×" + item.alto);
+        partes.push("id: " + item.id);
+        meta.textContent = partes.join(" · ");
+        card.appendChild(meta);
+        if (item.foto) {
+          try {
+            const raw = b64ARgb565(item.foto);
+            if (raw.length !== FRAME_BYTES) {
+              const aviso = document.createElement("p");
+              aviso.className = "meta";
+              aviso.textContent = "Foto incompleta (" + raw.length + " bytes).";
+              card.appendChild(aviso);
+            } else {
+              const canvas = document.createElement("canvas");
+              pintarCanvas(canvas, raw);
+              card.appendChild(canvas);
+            }
+          } catch (e) {
+            const aviso = document.createElement("p");
+            aviso.className = "meta";
+            aviso.textContent = "No se pudo decodificar la foto.";
+            card.appendChild(aviso);
+          }
+        } else {
+          const aviso = document.createElement("p");
+          aviso.className = "meta";
+          aviso.textContent = "Sin foto en este registro.";
+          card.appendChild(aviso);
+        }
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-danger btn-small";
+        btnDel.textContent = "Borrar este";
+        btnDel.addEventListener("click", () => borrarUno(item.id, item.hora));
+        card.appendChild(btnDel);
+        lista.appendChild(card);
+      }
+    } catch (e) {
+      setEstado("Error: " + e.message, "error");
+      document.getElementById("lista").innerHTML =
+        '<p class="vacio">No se pudo cargar. Revisa la conexión y la autenticación de Firebase.</p>';
+    } finally {
+      btnConsultar.disabled = !auth.currentUser;
+    }
+  }
+
+  async function borrarUno(id, hora) {
+    if (!confirm("¿Borrar este acceso?\n\n" + (hora || id) + "\n\nNo se puede deshacer.")) return;
+    try {
+      if (!auth.currentUser) throw new Error("No hay sesión autenticada.");
+      await remove(ref(db, "accesos/" + id));
+      setEstado("Registro borrado.", "ok");
+      await consultar();
+    } catch (e) {
+      setEstado("Error al borrar: " + e.message, "error");
+      alert("No se pudo borrar. La operación requiere una sesión autenticada y permiso de escritura.");
+    }
+  }
+
+  async function borrarTodos() {
+    if (!confirm("¿Borrar TODOS los accesos de Firebase?\n\nEsto no se puede deshacer.")) return;
+    btnBorrarTodos.disabled = true;
+    try {
+      if (!auth.currentUser) throw new Error("No hay sesión autenticada.");
+      await remove(ref(db, "accesos"));
+      setEstado("Todos los registros fueron borrados.", "ok");
+      document.getElementById("lista").innerHTML = '<p class="vacio">No hay registros en accesos.</p>';
+    } catch (e) {
+      setEstado("Error al borrar todos: " + e.message, "error");
+      alert("No se pudo borrar. La operación requiere una sesión autenticada y permiso de escritura.");
+    } finally {
+      btnBorrarTodos.disabled = !auth.currentUser;
+    }
+  }
+
+  btnConsultar.addEventListener("click", consultar);
+  btnBorrarTodos.addEventListener("click", borrarTodos);
+  onAuthStateChanged(auth, async (user) => {
+    btnConsultar.disabled = !user;
+    btnBorrarTodos.disabled = !user;
+    if (user) {
+      setEstado("Sesión anónima autenticada. Pulsa Consultar.", "ok");
+      return;
+    }
+    setEstado("Iniciando sesión anónima…");
+    try {
+      await signInAnonymously(auth);
+    } catch (e) {
+      setEstado("Error al iniciar sesión: " + e.message, "error");
+    }
+  });
+</script>
+</body>
+</html>

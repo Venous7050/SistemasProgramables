@@ -1,0 +1,20 @@
+/*
+ * PROYECTO: MotoSOS
+ * MATERIA: Sistemas Programables
+ * INTEGRANTES:
+ * Alan Mauricio Martínez Coronado — 23240005
+ * Emmanuel Alejandro García Silva — 23240007
+ * Cristobal Guerrero Fernandez — 23240014
+ * OBJETIVO: Implementar storage en Interfaz.
+ */
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Evidence is delivered by the trusted gateway after checking current
+    // Auth, profile, session version and camera permission on every request.
+    // A stale Firebase ID token must never grant direct bucket access.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

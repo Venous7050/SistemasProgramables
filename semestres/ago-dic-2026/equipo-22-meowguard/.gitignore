@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+firmware/config_local.py
+firmware/cam/cam_config.py

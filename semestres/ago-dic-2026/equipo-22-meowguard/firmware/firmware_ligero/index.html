@@ -1,0 +1,38 @@
+<!--
+MEOWGUARD — Sistemas Programables
+Integrantes: Mónica Moreno Torres (23241119) y Leonardo Gael Niño Cabrera (23240382)
+Archivo: firmware_ligero/index.html
+Objetivo: Presentar el control web del carrito, potencia, sensores y estados.
+-->
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MEOWGUARD</title>
+<style>*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}body{font-family:system-ui;background:#101820;color:white;text-align:center;margin:20px}button{padding:17px;margin:5px;border:0;border-radius:12px;font-size:17px;min-width:85px;touch-action:none}#stop{background:#e74c3c;color:white;width:260px}.mode{background:#3498db;color:white}#status{white-space:pre-line;margin:20px auto;padding:15px;background:#203040;border-radius:12px;max-width:420px}.power{max-width:360px;margin:18px auto;padding:15px;background:#203040;border-radius:12px}input[type=range]{display:block;width:100%;min-height:44px;touch-action:none;accent-color:#49c5b6}</style>
+</head><body><h1>MEOWGUARD</h1><div id="battery" role="status">Batería: consultando...</div><div id="firebase" role="status">Firebase: consultando...</div><div id="status">Conectando...</div>
+<div class="power"><label for="power">Potencia: <output id="powerValue">55%</output></label><input id="power" type="range" min="0" max="100" step="1" value="55" aria-label="Potencia de las llantas"><small>0 detiene. Empieza con potencia moderada.</small></div>
+<button class="mode" data-mode="auto">Automático</button><button class="mode" data-mode="manual">Manual</button>
+<div><button data-dir="f">▲</button></div><div><button data-dir="l">◀</button><button data-dir="b">▼</button><button data-dir="r">▶</button></div>
+<button id="stop">■ PARADA</button><p>Mantén pulsado para conducir. Suelta para detener.</p>
+<p>Manual: el ultrasónico es solo informativo. Automático: obstáculo a 20 cm → reversa limitada hasta 50 cm → giro → avance.</p>
+<script>
+let held=null,timer=null,pending=null,sending=false,powerTimer=null,powerDirtyUntil=0;
+const slider=document.getElementById('power'),powerValue=document.getElementById('powerValue');
+function showFirebase(info){let labels={starting:'Iniciando',disabled:'Desactivado',needs_wifi:'Configura el WiFi de Internet',waiting_wifi:'Esperando WiFi',connecting_wifi:'Conectando al WiFi',connected:'Conectado',error:'Error'};document.getElementById('firebase').textContent='Firebase: '+(info?(labels[info.state]||info.state)+(info.error?' | '+info.error:''):'Sin estado')}
+['contextmenu','selectstart','dragstart'].forEach(name=>document.addEventListener(name,e=>e.preventDefault()));
+function showBattery(b){let message='Batería: medición no conectada';if(b){if(b.state==='error')message='Batería: revisar medición';else if(b.state==='stale')message='Batería: lectura desactualizada';else if(b.voltage!==null){message='Batería: '+b.voltage.toFixed(2)+' V';message+=b.percent===null?' | Detén el carrito para estimar el nivel':' | Nivel orientativo: '+b.percent+'%'}}document.getElementById('battery').textContent=message}
+async function send(cmd,power){if(pending&&pending.cmd==='stop'&&cmd!=='stop')return;pending={cmd,power};if(sending)return;sending=true;try{while(pending!==null){let next=pending;pending=null;let c=new AbortController(),t=setTimeout(()=>c.abort(),900);let url='/cmd?c='+encodeURIComponent(next.cmd);if(next.power!==undefined)url+='&p='+next.power;try{await fetch(url,{cache:'no-store',signal:c.signal})}catch(e){}finally{clearTimeout(t)}}}finally{sending=false}}
+function release(){held=null;clearInterval(timer);timer=null}
+function stop(){release();send('stop')}
+function setPower(){clearTimeout(powerTimer);powerDirtyUntil=Date.now()+1500;send('power',slider.value)}
+slider.addEventListener('input',()=>{powerValue.textContent=slider.value+'%';powerDirtyUntil=Date.now()+1500;clearTimeout(powerTimer);if(slider.value==='0'){release();setPower()}else powerTimer=setTimeout(setPower,120)});
+slider.addEventListener('change',setPower);
+document.getElementById('stop').onclick=stop;
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{release();send(b.dataset.mode)});
+document.querySelectorAll('[data-dir]').forEach(b=>{
+b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);release();held=b.dataset.dir;send(held);timer=setInterval(()=>{if(held)send(held)},180)};
+function up(e){e.preventDefault();if(held)stop()}
+b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up;
+});
+window.addEventListener('blur',()=>{if(held)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&held)stop()});
+async function refresh(){try{let r=await fetch('/status',{cache:'no-store'}),s=await r.json();showBattery(s.battery);showFirebase(s.firebase);if(Date.now()>powerDirtyUntil){slider.value=s.power;powerValue.textContent=s.power+'%'}let front=s.front===null?(s.assumed_clear?'Sin eco: espacio libre supuesto':(s.front_state==='no_echo'||s.front_state==='out_of_range'?'Sin eco: confirmando':s.front_state)):s.front+' cm';let names={f:'Adelante',b:'Atras',l:'Izquierda',r:'Derecha',s:'Parado'};let pins=Object.entries(s.gpio_pwm_requested).map(([pin,value])=>pin+'='+value+'%').join(' | ');document.getElementById('status').textContent='Modo: '+s.mode+' | Estado: '+s.state+'\nFrente: '+front+' | Listo: '+s.ready+'\nControl: '+s.source+' | Clientes MQTT: '+s.mqtt_clients+'\nOrden: '+names[s.requested_command]+' | Salida: '+names[s.motion]+'\n'+s.reason+'\nPWM solicitado (sin medicion electrica): '+pins+(s.error?'\nError: '+s.error:'')}catch(e){document.getElementById('status').textContent='Sin respuesta del ESP32';document.getElementById('battery').textContent='Batería: sin conexión';document.getElementById('firebase').textContent='Firebase: sin conexión con ESP32'}setTimeout(refresh,500)}refresh();
+</script></body></html>

@@ -1,0 +1,9 @@
+# MEOWGUARD — Sistemas Programables
+# Integrantes: Mónica Moreno Torres (23241119) y Leonardo Gael Niño Cabrera (23240382)
+# Archivo: vision/requirements.txt
+# Objetivo: Declarar los rangos de versiones de las bibliotecas de visión.
+
+ultralytics>=8.4,<8.5
+onnx>=1.17,<2
+onnxruntime>=1.20,<2
+requests>=2.32,<3

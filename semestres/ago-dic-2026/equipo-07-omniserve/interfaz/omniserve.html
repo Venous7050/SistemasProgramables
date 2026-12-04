@@ -1,0 +1,1024 @@
+<!--
+Proyecto: OmniServe - Sistema Dispensador Automatizado
+Materia: Sistemas Programables
+Equipo: 07
+Integrantes: Diego Jahzeel Méndez Martínez (23240829), Joshua Maximiliano Anguiano Contreras (23240329)
+Archivo: omniserve.html (Interfaz web de control y monitoreo MQTT)
+
+Objetivo:
+Proveer una interfaz web conectada por MQTT sobre WebSockets para monitorear
+sensores en tiempo real, ejecutar recetas automatizadas y controlar el paro
+manual o de emergencia de bombas y servomotores.
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omniserve</title>
+  <style>
+    :root {
+      --or: #ff7a1a;
+      --or-d: #e8620a;
+      --or-l: #fff1e5;
+      --or-m: #ffd9b8;
+      --line: #f1e3d6;
+      --tx: #2d2a26;
+      --mut: #8a7f75;
+      --red: #e5391f
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+      background: #fff;
+      color: var(--tx);
+      padding-bottom: 84px
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--or)
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: #f3eee9;
+      color: var(--mut)
+    }
+
+    .pill.on {
+      background: var(--or-l);
+      color: var(--or-d)
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: auto;
+      padding: 16px
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 6px 0 12px
+    }
+
+    h3 {
+      font-size: 14px;
+      margin: 18px 0 8px;
+      color: var(--mut);
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(255, 122, 26, .06)
+    }
+
+    button {
+      font: inherit;
+      font-weight: 700;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      cursor: pointer;
+      background: var(--or);
+      color: #fff
+    }
+
+    button:active {
+      transform: scale(.98)
+    }
+
+    button.ghost {
+      background: var(--or-l);
+      color: var(--or-d)
+    }
+
+    button.danger {
+      background: #fff;
+      color: var(--red);
+      border: 1.5px solid #f6c7bf
+    }
+
+    button.big {
+      width: 100%;
+      font-size: 16px;
+      padding: 15px
+    }
+
+    input,
+    select {
+      font: inherit;
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--tx)
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--or)
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mut);
+      margin: 12px 0 5px
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .row>* {
+      flex: 1
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px
+    }
+
+    .drink {
+      background: var(--or-l);
+      border: 2px solid transparent;
+      border-radius: 20px;
+      padding: 16px 12px;
+      text-align: center;
+      color: var(--tx);
+      font-weight: 700
+    }
+
+    .drink:hover {
+      border-color: var(--or)
+    }
+
+    .drink .em {
+      font-size: 44px;
+      display: block;
+      margin-bottom: 6px
+    }
+
+    .drink small {
+      display: block;
+      font-weight: 500;
+      color: var(--mut);
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.3
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--mut);
+      padding: 26px 10px
+    }
+
+    .view {
+      display: none
+    }
+
+    .view.on {
+      display: block
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: flex;
+      z-index: 5
+    }
+
+    nav button {
+      flex: 1;
+      background: none;
+      color: var(--mut);
+      border-radius: 0;
+      padding: 10px 4px 12px;
+      font-size: 11px;
+      font-weight: 600
+    }
+
+    nav button span {
+      display: block;
+      font-size: 22px
+    }
+
+    nav button.on {
+      color: var(--or)
+    }
+
+    video {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #000;
+      transform: scaleX(-1)
+    }
+
+    .reco {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--mut)
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d8cfc6
+    }
+
+    .dot.on {
+      background: var(--or)
+    }
+
+    /* modal */
+    #ov {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 42, 38, .45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20
+    }
+
+    #ov.on {
+      display: flex
+    }
+
+    .sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow: auto;
+      border-radius: 24px 24px 0 0;
+      padding: 20px
+    }
+
+    @media(min-width:600px) {
+      #ov {
+        align-items: center
+      }
+
+      .sheet {
+        border-radius: 24px
+      }
+    }
+
+    .emojis {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .emojis button {
+      background: #fff;
+      border: 2px solid var(--line);
+      font-size: 24px;
+      padding: 6px 10px;
+      border-radius: 12px
+    }
+
+    .emojis button.sel {
+      border-color: var(--or);
+      background: var(--or-l)
+    }
+
+    .liq {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 8px
+    }
+
+    .liq.act {
+      border-color: var(--or);
+      background: var(--or-l)
+    }
+
+    .liq .nm {
+      flex: 1;
+      font-weight: 700
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .step button {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 20px
+    }
+
+    .step b {
+      min-width: 46px;
+      text-align: center
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      margin: 0 8px 8px 0;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .chip input {
+      width: auto
+    }
+
+    .chip.act {
+      border-color: var(--or);
+      background: var(--or-l)
+    }
+
+    .total {
+      background: var(--or-l);
+      color: var(--or-d);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin: 10px 0
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .item:last-child {
+      border: 0
+    }
+
+    .item .em {
+      font-size: 30px
+    }
+
+    .item .tx {
+      flex: 1
+    }
+
+    .item small {
+      color: var(--mut);
+      display: block
+    }
+
+    .item button {
+      padding: 8px 12px;
+      font-size: 13px
+    }
+
+    .sens {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center
+    }
+
+    .sens div {
+      background: var(--or-l);
+      border-radius: 12px;
+      padding: 10px 4px
+    }
+
+    .sens b {
+      display: block;
+      color: var(--or-d);
+      font-size: 18px
+    }
+
+    .sens span {
+      font-size: 11px;
+      color: var(--mut)
+    }
+
+    /* preparando */
+    .full {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px
+    }
+
+    .full.on {
+      display: flex
+    }
+
+    #prep {
+      background: #fff
+    }
+
+    #alertBox {
+      background: var(--red);
+      color: #fff
+    }
+
+    .cup {
+      width: 130px;
+      height: 170px;
+      border: 5px solid var(--or);
+      border-top: none;
+      border-radius: 6px 6px 36px 36px;
+      position: relative;
+      overflow: hidden;
+      margin: 18px 0;
+      background: #fff
+    }
+
+    .cup i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0;
+      background: linear-gradient(var(--or-m), var(--or));
+      transition: height .4s
+    }
+
+    .cup i:before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: var(--or-m);
+      border-radius: 50%;
+      opacity: .8
+    }
+
+    .pulse {
+      animation: pl 1.3s infinite
+    }
+
+    @keyframes pl {
+      50% {
+        opacity: .45
+      }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 96px;
+      transform: translateX(-50%);
+      background: var(--tx);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 600;
+      z-index: 40;
+      display: none;
+      max-width: 90%
+    }
+
+    .hidden {
+      display: none !important
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">🍹 Omniserve</div><span id="st" class="pill">Desconectado</span>
+  </header>
+
+  <div class="wrap">
+
+    <!-- INICIO -->
+    <div id="v-home" class="view on">
+      <div class="card" style="padding:12px">
+        <div class="sens" style="grid-template-columns:repeat(2,1fr)">
+          <div><b data-s="temp">--</b><span>🌡️ Temperatura °C</span></div>
+          <div><b data-s="hum">--</b><span>💧 Humedad %</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <video id="vid" autoplay muted playsinline></video>
+        <div class="reco"><span class="dot" id="dot"></span><span id="recoTxt">Cargando cámara e IA…</span></div>
+      </div>
+      <h2>¿Qué quieres tomar?</h2>
+      <div id="drinkGrid" class="grid"></div>
+      <h2 style="margin-top:22px">Solo comida</h2>
+      <div id="foodGrid" class="grid"></div>
+    </div>
+
+    <!-- BEBIDAS -->
+    <div id="v-drinks" class="view">
+      <h2>Mis bebidas</h2>
+      <button class="big" onclick="openEditor()">＋ Crear bebida</button>
+      <div class="card" style="margin-top:14px" id="drinkList"></div>
+      <h2 style="margin-top:22px">Mis comidas</h2>
+      <button class="big" onclick="openFoodEditor()">＋ Crear comida</button>
+      <div class="card" style="margin-top:14px" id="foodList"></div>
+    </div>
+
+    <!-- PERSONAS -->
+    <!-- PERSONAS -->
+    <div id="v-people" class="view">
+      <h2>Personas</h2>
+      <div class="card">
+        <video id="vid2" autoplay muted playsinline style="margin-bottom:10px"></video>
+        <label style="margin-top:0">Nombre</label>
+        <input id="newName" placeholder="Ej. Joshua">
+        <p style="font-size:13px;color:var(--mut);margin:8px 0">Mira de frente a la cámara y pulsa el botón.</p>
+        <button class="big" id="btnReg">📷 Registrar mi rostro</button>
+      </div>
+      <div class="card" id="peopleList"></div>
+    </div>
+
+    <!-- AJUSTES -->
+    <div id="v-settings" class="view">
+      <h2>Mis 4 líquidos</h2>
+      <div class="card">
+        <p style="margin:0 0 4px;color:var(--mut);font-size:14px">Ponle nombre a lo que tienes en cada bomba.</p>
+        <div id="cfgLiquids"></div>
+      </div>
+
+      <h2>Comida</h2>
+      <div class="card" id="cfgFoods"></div>
+
+      <h2>Protección contra derrames</h2>
+      <div class="card">
+        <label style="margin-top:0">Detener si el nivel llega a esta distancia (cm)</label>
+        <input id="stopDist" type="number" min="1" step="0.5">
+        <h3>Sensores en tiempo real</h3>
+        <div class="sens" style="grid-template-columns:repeat(2,1fr)">
+          <div><b data-s="dist">--</b><span>Dist cm</span></div>
+          <div><b data-s="peso">--</b><span>Peso g</span></div>
+        </div>
+      </div>
+
+      <h2>Conexión</h2>
+      <div class="card">
+        <div class="row">
+          <div><label style="margin-top:0">IP del broker</label><input id="host"></div>
+          <div><label style="margin-top:0">Puerto WebSocket</label><input id="port"></div>
+        </div>
+        <button class="ghost big" style="margin-top:12px" id="btnConn">Reconectar</button>
+      </div>
+
+      <button class="big" id="btnSaveCfg">Guardar ajustes</button>
+      <button class="danger big" style="margin-top:10px" onclick="stopAll();toast('Todo detenido')">⛔ Parar
+        todo</button>
+    </div>
+
+  </div>
+
+  <nav>
+    <button class="on" data-v="home"><span>🏠</span>Inicio</button>
+    <button data-v="drinks"><span>🥤</span>Bebidas</button>
+    <button data-v="people"><span>🙂</span>Personas</button>
+    <button data-v="settings"><span>⚙️</span>Ajustes</button>
+  </nav>
+
+  <div id="ov">
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <div id="prep" class="full">
+    <div style="font-size:15px;color:var(--mut)" id="pName"></div>
+    <div class="cup"><i id="fill"></i></div>
+    <h1 class="pulse" style="color:var(--or);margin:6px 0">Preparando…</h1>
+    <div id="pStep" style="font-size:18px;font-weight:600;margin-bottom:24px"></div>
+    <button class="danger" onclick="abortNow('manual')">Detener</button>
+  </div>
+
+  <div id="alertBox" class="full">
+    <div style="font-size:70px">⚠️</div>
+    <h1 style="margin:8px 0" id="aTitle"></h1>
+    <p style="font-size:18px;margin:0 0 26px" id="aMsg"></p>
+    <button style="background:#fff;color:var(--red)" onclick="$('alertBox').classList.remove('on')">Entendido</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.4/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+  <script>
+    let pesoActual = 0;
+    const $ = id => document.getElementById(id);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } };
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // ---------- Datos ----------
+    let cfg = load('omni2_cfg', {
+      liquids: ['Líquido 1', 'Líquido 2', 'Líquido 3', 'Líquido 4'],
+      foods: [{ name: 'Comida 1', open: 1, sec: 1.5 }, { name: 'Comida 2', open: 1, sec: 1.5 }],
+      stopDist: 5
+    });
+    let recipes = load('omni2_recipes', []);
+    let foodRecipes = load('omni2_foods', []);
+    let users = load('omni2_users', []);
+    const saveAll = () => { save('omni2_cfg', cfg); save('omni2_recipes', recipes); save('omni2_users', users); save('omni2_foods', foodRecipes); };
+
+    // ---------- Navegación ----------
+    document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+      window.scrollTo(0, 0);
+    });
+    function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2600); }
+    function modal(html) { $('sheet').innerHTML = html; $('ov').classList.add('on'); }
+    function closeModal() { $('ov').classList.remove('on'); }
+    $('ov').onclick = e => { if (e.target.id === 'ov') closeModal(); };
+    function ask(title, msg, okLabel = 'Continuar') {
+      return new Promise(res => {
+        modal(`<h2>${title}</h2><p style="line-height:1.5">${msg}</p><div class="row" style="margin-top:16px"><button class="ghost" id="aNo">Cancelar</button><button id="aYes">${okLabel}</button></div>`);
+        $('aYes').onclick = () => { closeModal(); res(true); };
+        $('aNo').onclick = () => { closeModal(); res(false); };
+      });
+    }
+
+    // ---------- MQTT ----------
+let client = null, connected = false, lastDist = -1;
+let busy = false, dispensing = false, abort = null, cooldown = 0;
+
+function connect() {
+  if (client) client.end(true);
+  localStorage.setItem('omni2_host', $('host').value);
+  localStorage.setItem('omni2_port', $('port').value);
+  client = mqtt.connect(`ws://${$('host').value}:${$('port').value}`, {
+    clientId: 'web_' + Math.random().toString(16).slice(2, 8),
+    reconnectPeriod: 3000
+  });
+  client.on('connect', () => { setSt(true); client.subscribe('omniserve/#'); });
+  client.on('close', () => setSt(false));
+  client.on('error', () => setSt(false));
+  client.on('message', (t, m) => {
+    const v = m.toString(), k = t.split('/')[1];
+    if (k === 'dist') {
+      lastDist = parseFloat(v);
+    }
+    if (k === 'peso') {
+      pesoActual = parseFloat(v) || 0;
+    }
+    document.querySelectorAll('[data-s="' + k + '"]').forEach(e => e.textContent = v);
+  });
+}
+function setSt(on) { connected = on; $('st').textContent = on ? '● Conectado' : 'Desconectado'; $('st').className = 'pill' + (on ? ' on' : ''); }
+function pub(t, v) { if (client && client.connected) client.publish('omniserve/' + t + '/cmd', String(v)); }
+
+function stopAll() {
+  [1,2,3,4].forEach(i => pub('rele' + i, 1));
+  [1,2].forEach(i => pub('servo' + i, 0));
+}
+
+// ---------- Preparar ----------
+async function wait(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (abort) throw new Error(abort);
+    await sleep(Math.min(100, end - Date.now()));
+  }
+}
+
+function abortNow(reason) {
+  abort = reason;
+  stopAll();
+  if (reason === 'manual') {
+    $('prep').classList.remove('on');
+    $('prep').querySelector('h1').textContent = 'Preparando…';
+    $('prep').querySelector('h1').classList.add('pulse');
+    dispensing = false;
+    busy = false;
+    toast('Preparación detenida');
+  }
+}
+
+function actuate(s, on) {
+  if (s.k === 'p') {
+    pub('rele' + (s.i + 1), on ? 0 : 1);
+  } else {
+    (s.k === 'f' ? [s.i] : s.idx).forEach(i => pub('servo' + (i + 1), on ? 1 : 0));
+  }
+}
+
+async function prepare(r) {
+  if (busy) return;
+  if (!connected) return toast('Sin conexión con la máquina');
+  const steps = [];
+  r.liquids.forEach((s, i) => { if (s > 0) steps.push({ k: 'p', i, ms: s * 1000, label: 'Sirviendo ' + cfg.liquids[i] }); });
+  const fi = r.foods.map((on, i) => on ? i : null).filter(x => x !== null);
+  if (r.together && fi.length > 1) steps.push({ k: 'fb', idx: fi, ms: Math.max(...fi.map(i => cfg.foods[i].sec * 1000)), label: 'Agregando ' + fi.map(i => cfg.foods[i].name).join(' y ') });
+  else fi.forEach(i => steps.push({ k: 'f', i, ms: cfg.foods[i].sec * 1000, label: 'Agregando ' + cfg.foods[i].name }));
+  if (!steps.length) return toast('Esta bebida no tiene pasos');
+  const total = steps.reduce((a, s) => a + s.ms, 0);
+  busy = true; dispensing = false; abort = null; let done = 0;
+  $('pName').textContent = r.ml ? `${r.emoji} ${r.name} · ${r.ml} ml` : `${r.emoji} ${r.name}`;
+  $('fill').style.height = '0';
+  $('prep').classList.add('on');
+  try {
+    // 1. Esperar a que coloquen un recipiente (ultrasónico <= 10 cm)
+    if (!(lastDist > 0 && lastDist <= 10)) {
+      $('prep').querySelector('h1').textContent = 'Esperando recipiente…';
+      $('pStep').textContent = '🥤 Coloca tu vaso o plato';
+      while (!(lastDist > 0 && lastDist <= 10)) {
+        await wait(200);
+      }
+      $('pStep').textContent = 'Recipiente detectado ✓';
+      await wait(600);
+    }
+
+    // 2. Activar bombas y servos
+    $('prep').querySelector('h1').textContent = 'Preparando…';
+    dispensing = true;
+
+    for (const s of steps) {
+      $('pStep').textContent = s.label + '…';
+      actuate(s, true);
+      const early = s.k === 'fb' ? s.idx.map(i => setTimeout(() => pub('servo' + (i + 1), 0), cfg.foods[i].sec * 1000)) : [];
+      const t0 = Date.now();
+      const tick = setInterval(() => $('fill').style.height = Math.min(100, (done + Date.now() - t0) / total * 100) + '%', 150);
+      try { await wait(s.ms); } finally {
+        clearInterval(tick);
+        early.forEach(clearTimeout); actuate(s, false);
+      }
+      done += s.ms; $('fill').style.height = (done / total * 100) + '%';
+      await wait(300);
+    }
+    $('pStep').textContent = '✅ ¡Listo! Disfruta tu pedido';
+    $('prep').querySelector('h1').classList.remove('pulse');
+    $('prep').querySelector('h1').textContent = '¡Listo!';
+    await sleep(2200);
+  } catch (e) {
+    stopAll();
+    if (abort !== 'manual') toast('Preparación detenida');
+  }
+  $('prep').classList.remove('on');
+  $('prep').querySelector('h1').textContent = 'Preparando…';
+  $('prep').querySelector('h1').classList.add('pulse');
+  dispensing = false; busy = false; abort = null; cooldown = Date.now() + 30000;
+}
+function showAlert(t, m) { $('aTitle').textContent = t; $('aMsg').textContent = m; $('alertBox').classList.add('on'); }
+
+    // ---------- Inicio ----------
+    const summary = r => r.liquids.map((s, i) => s > 0 ? `${cfg.liquids[i]} ${s}s` : null).filter(Boolean).concat(r.foods.map((on, i) => on ? cfg.foods[i].name : null).filter(Boolean)).join(' · ');
+    function renderHome() {
+      $('foodGrid').innerHTML = foodRecipes.length ? foodRecipes.map(f => `<button class="drink" onclick="confirmFood(${f.id})"><span class="em">${f.emoji}</span>${esc(f.name)}<small>${esc(foodSummary(f))}</small></button>`).join('')
+        : `<div class="empty" style="grid-column:1/-1">Aún no tienes comidas.<br><br><button onclick="document.querySelector('[data-v=drinks]').click();openFoodEditor()">Crear mi primera comida</button></div>`;
+      $('drinkGrid').innerHTML = recipes.length ? recipes.map(r => `<button class="drink" onclick="confirmPrepare(${r.id})"><span class="em">${r.emoji}</span>${esc(r.name)}<small>${r.ml} ml<br>${esc(summary(r))}</small></button>`).join('')
+        : `<div class="empty" style="grid-column:1/-1">Aún no tienes bebidas.<br><br><button onclick="document.querySelector('[data-v=drinks]').click();openEditor()">Crear mi primera bebida</button></div>`;
+    }
+    const foodSummary = f => { const n = f.foods.map((on, i) => on ? cfg.foods[i].name : null).filter(Boolean); return n.join(n.length > 1 ? (f.together ? ' + ' : ' → ') : '') + (n.length > 1 ? (f.together ? ' (juntas)' : ' (en orden)') : ''); };
+    const foodRecipe = f => ({ id: 0, name: f.name, emoji: f.emoji, ml: 0, liquids: [0, 0, 0, 0], foods: f.foods, together: f.together });
+    async function confirmFood(id) { const f = foodRecipes.find(x => x.id === id); if (await ask(`${f.emoji} ${esc(f.name)}`, `¿Servir solo esta comida?<br><small style="color:var(--mut)">${esc(foodSummary(f))}</small>`, 'Servir')) prepare(foodRecipe(f)); }
+
+    // ---------- Comidas ----------
+    function renderFoods() {
+      $('foodList').innerHTML = foodRecipes.length ? foodRecipes.map(f => `<div class="item"><span class="em">${f.emoji}</span><div class="tx"><b>${esc(f.name)}</b><small>${esc(foodSummary(f))}</small></div><button class="ghost" onclick="openFoodEditor(${f.id})">Editar</button></div>`).join('') : '<div class="empty">Todavía no hay comidas</div>';
+    }
+    let fd = null;
+    function openFoodEditor(id) {
+      fd = id ? JSON.parse(JSON.stringify(foodRecipes.find(x => x.id === id))) : { id: null, name: '', emoji: '🍪', foods: [false, false], together: false };
+      const emojis = ['🍪', '🍿', '🥨', '🍫', '🍬', '🥜', '🍟', '🍩', '🥪', '🍕'];
+      modal(`<h2>${id ? 'Editar comida' : 'Nueva comida'}</h2>
+    <label style="margin-top:0">Nombre</label><input value="${esc(fd.name)}" placeholder="Ej. Botana mixta" oninput="fd.name=this.value">
+    <label>Icono</label><div class="emojis">${emojis.map(e => `<button class="${e === fd.emoji ? 'sel' : ''}" onclick="fd.emoji='${e}';document.querySelectorAll('.emojis button').forEach(b=>b.classList.toggle('sel',b.textContent==='${e}'))">${e}</button>`).join('')}</div>
+    <h3>¿Qué comida sirve?</h3>
+    <div>${cfg.foods.map((f, i) => `<label class="chip ${fd.foods[i] ? 'act' : ''}" style="margin-top:0"><input type="checkbox" ${fd.foods[i] ? 'checked' : ''} onchange="fd.foods[${i}]=this.checked;this.parentNode.classList.toggle('act',this.checked);updFTotal()">${esc(f.name)}</label>`).join('')}</div>
+    <label>Si son las dos</label>
+    <select onchange="fd.together=this.value==='1';updFTotal()"><option value="0" ${fd.together ? '' : 'selected'}>Una después de otra</option><option value="1" ${fd.together ? 'selected' : ''}>Al mismo tiempo</option></select>
+    <div class="total" id="fTotal"></div>
+    <div class="row"><button class="ghost" onclick="closeModal()">Cancelar</button><button onclick="saveFood()">Guardar</button></div>
+    ${id ? `<button class="danger big" style="margin-top:10px" onclick="delFood(${id})">Eliminar comida</button>` : ''}`);
+      updFTotal();
+    }
+    function updFTotal() { const t = fd.foods.map((on, i) => on ? cfg.foods[i].sec : 0); $('fTotal').textContent = `⏱ Tiempo total: ${fd.together ? Math.max(...t) : t.reduce((a, b) => a + b, 0)} segundos`; }
+    function saveFood() {
+      if (!fd.name.trim()) return toast('Ponle un nombre a la comida');
+      if (!fd.foods.some(Boolean)) return toast('Elige al menos una comida');
+      fd.name = fd.name.trim();
+      if (fd.id) foodRecipes[foodRecipes.findIndex(x => x.id === fd.id)] = fd; else { fd.id = Date.now(); foodRecipes.push(fd); }
+      saveAll(); closeModal(); renderAll();
+    }
+    async function delFood(id) {
+      const f = foodRecipes.find(x => x.id === id);
+      if (!await ask('¿Eliminar comida?', `Se eliminará <b>${esc(f.name)}</b>.`, 'Eliminar')) return;
+      foodRecipes = foodRecipes.filter(x => x.id !== id); saveAll(); renderAll();
+    }
+    async function confirmPrepare(id) { const r = recipes.find(x => x.id === id); if (await ask(`${r.emoji} ${esc(r.name)}`, `¿Preparar ${r.ml} ml?<br><small style="color:var(--mut)">${esc(summary(r))}</small>`, 'Preparar')) prepare(r); }
+
+    // ---------- Bebidas ----------
+    function renderDrinks() {
+      $('drinkList').innerHTML = recipes.length ? recipes.map(r => `<div class="item"><span class="em">${r.emoji}</span><div class="tx"><b>${esc(r.name)}</b><small>${r.ml} ml · ${esc(summary(r))}</small></div><button class="ghost" onclick="openEditor(${r.id})">Editar</button></div>`).join('') : '<div class="empty">Todavía no hay bebidas</div>';
+    }
+    let ed = null;
+    function openEditor(id) {
+      ed = id ? JSON.parse(JSON.stringify(recipes.find(x => x.id === id))) : { id: null, name: '', emoji: '🥤', ml: 500, liquids: [0, 0, 0, 0], foods: [false, false] };
+      const emojis = ['🥤', '🍹', '🍊', '🧃', '🥛', '☕', '🍋', '🧋', '🍓', '🥭'];
+      modal(`<h2>${id ? 'Editar bebida' : 'Nueva bebida'}</h2>
+    <label style="margin-top:0">Nombre</label><input id="eName" value="${esc(ed.name)}" placeholder="Ej. Naranjada" oninput="ed.name=this.value">
+    <label>Icono</label><div class="emojis">${emojis.map(e => `<button class="${e === ed.emoji ? 'sel' : ''}" onclick="ed.emoji='${e}';document.querySelectorAll('.emojis button').forEach(b=>b.classList.toggle('sel',b.textContent==='${e}'))">${e}</button>`).join('')}</div>
+    <label>Tamaño del vaso (ml)</label><input type="number" value="${ed.ml}" oninput="ed.ml=+this.value||0">
+    <h3>¿Cuántos segundos de cada líquido?</h3>
+    ${cfg.liquids.map((n, i) => `<div class="liq ${ed.liquids[i] > 0 ? 'act' : ''}" id="lrow${i}"><span class="nm">${esc(n)}</span><div class="step"><button onclick="bump(${i},-1)">−</button><b id="lq${i}">${ed.liquids[i]} s</b><button onclick="bump(${i},1)">+</button></div></div>`).join('')}
+    <h3>Comida (opcional)</h3>
+    <div>${cfg.foods.map((f, i) => `<label class="chip ${ed.foods[i] ? 'act' : ''}" style="margin-top:0"><input type="checkbox" ${ed.foods[i] ? 'checked' : ''} onchange="ed.foods[${i}]=this.checked;this.parentNode.classList.toggle('act',this.checked);updTotal()">${esc(f.name)}</label>`).join('')}</div>
+    <div class="total" id="eTotal"></div>
+    <div class="row"><button class="ghost" onclick="closeModal()">Cancelar</button><button onclick="saveEd()">Guardar</button></div>
+    ${id ? `<button class="danger big" style="margin-top:10px" onclick="delRecipe(${id})">Eliminar bebida</button>` : ''}`);
+      updTotal();
+    }
+    function bump(i, d) { ed.liquids[i] = Math.max(0, Math.min(60, ed.liquids[i] + d)); $('lq' + i).textContent = ed.liquids[i] + ' s'; $('lrow' + i).classList.toggle('act', ed.liquids[i] > 0); updTotal(); }
+    function updTotal() { const t = ed.liquids.reduce((a, b) => a + b, 0) + ed.foods.reduce((a, on, i) => a + (on ? cfg.foods[i].sec : 0), 0); $('eTotal').textContent = `⏱ Tiempo total: ${t} segundos`; }
+    function saveEd() {
+      if (!ed.name.trim()) return toast('Ponle un nombre a la bebida');
+      if (!ed.liquids.some(s => s > 0) && !ed.foods.some(Boolean)) return toast('Agrega al menos un líquido');
+      ed.name = ed.name.trim();
+      if (ed.id) recipes[recipes.findIndex(r => r.id === ed.id)] = ed; else { ed.id = Date.now(); recipes.push(ed); }
+      saveAll(); closeModal(); renderAll();
+    }
+    async function delRecipe(id) {
+      const r = recipes.find(x => x.id === id), who = users.filter(u => u.recipeId === id).map(u => u.name);
+      if (!await ask('¿Eliminar bebida?', `Se eliminará <b>${esc(r.name)}</b>.` + (who.length ? `<br><br>⚠️ Es la bebida favorita de: <b>${who.map(esc).join(', ')}</b>.` : ''), 'Eliminar')) return;
+      recipes = recipes.filter(x => x.id !== id); users.forEach(u => { if (u.recipeId === id) u.recipeId = null; });
+      saveAll(); renderAll();
+    }
+
+    // ---------- Ajustes ----------
+    const usedBy = i => recipes.filter(r => r.liquids[i] > 0).map(r => r.name);
+    function renderSettings() {
+      $('cfgLiquids').innerHTML = cfg.liquids.map((n, i) => { const u = usedBy(i); return `<label>Bomba ${i + 1}</label><input data-l="${i}" value="${esc(n)}"><small style="color:var(--mut)">${u.length ? 'Usado en: ' + u.map(esc).join(', ') : 'No se usa en ninguna bebida'}</small>`; }).join('');
+      $('cfgFoods').innerHTML = cfg.foods.map((f, i) => `<label ${i ? '' : 'style="margin-top:0"'}>Comida ${i + 1}</label><div class="row"><input data-fn="${i}" value="${esc(f.name)}" placeholder="Nombre"><input data-fs="${i}" type="number" step="0.5" value="${f.sec}" title="Segundos abierto" style="max-width:110px"></div>`).join('') + '<small style="color:var(--mut)">Nombre y segundos que se mantiene abierto.</small>';
+      $('stopDist').value = cfg.stopDist;
+    }
+    $('btnSaveCfg').onclick = async () => {
+      const newNames = [...document.querySelectorAll('[data-l]')].map(e => e.value.trim() || 'Líquido');
+      const chg = newNames.map((n, i) => n !== cfg.liquids[i] && usedBy(i).length ? i : null).filter(i => i !== null);
+      if (chg.length) {
+        const doomed = recipes.filter(r => chg.some(i => r.liquids[i] > 0));
+        const lines = chg.map(i => `• <b>${esc(cfg.liquids[i])}</b> → <b>${esc(newNames[i])}</b>`).join('<br>');
+        if (!await ask('⚠️ El líquido cambia', lines + '<br><br>Se <b>eliminarán</b> las bebidas que lo usan:<br>' + doomed.map(r => `${r.emoji} ${esc(r.name)}`).join('<br>') + '<br><br>¿Cambiar y eliminar?', 'Sí, cambiar y eliminar')) return;
+        const ids = doomed.map(r => r.id);
+        recipes = recipes.filter(r => !ids.includes(r.id));
+        users.forEach(u => { if (ids.includes(u.recipeId)) u.recipeId = null; });
+      }
+      cfg.liquids = newNames;
+      document.querySelectorAll('[data-fn]').forEach(e => cfg.foods[e.dataset.fn].name = e.value.trim() || 'Comida');
+      document.querySelectorAll('[data-fs]').forEach(e => cfg.foods[e.dataset.fs].sec = +e.value || 1);
+      cfg.stopDist = +$('stopDist').value || 5;
+      saveAll(); renderAll(); toast('Ajustes guardados ✓');
+    };
+    $('btnConn').onclick = connect;
+
+    // ---------- Personas + IA ----------
+    function renderPeople() {
+      $('peopleList').innerHTML = users.length ? users.map((u, i) => `<div class="item"><span class="em">🙂</span><div class="tx"><b>${esc(u.name)}</b>
+    <select onchange="users[${i}].recipeId=+this.value||null;saveAll()" style="margin-top:6px"><option value="">Sin bebida favorita</option>${recipes.map(r => `<option value="${r.id}" ${u.recipeId === r.id ? 'selected' : ''}>${r.emoji} ${esc(r.name)}</option>`).join('')}</select></div>
+    <button class="danger" onclick="delUser(${i})">Borrar</button></div>`).join('') : '<div class="empty">Nadie registrado todavía</div>';
+    }
+    function delUser(i) { if (confirm('¿Borrar a ' + users[i].name + '?')) { users.splice(i, 1); saveAll(); renderPeople(); } }
+
+    const MODELS = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/';
+    const detect = (el = $('vid')) => faceapi.detectSingleFace(el, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.4 })).withFaceLandmarks().withFaceDescriptor();
+    $('btnReg').onclick = async () => {
+      const name = $('newName').value.trim();
+      if (!name) return toast('Escribe tu nombre');
+      const d = await detect($('vid2'));
+      if (!d) return toast('No vi ningún rostro, intenta de nuevo');
+      users.push({ name, desc: Array.from(d.descriptor), recipeId: null }); saveAll(); $('newName').value = ''; renderPeople(); toast('Registrado ✓ Elige su bebida favorita');
+    };
+    let stableName = null, stableCount = 0, asking = false;
+    async function loop() {
+      try {
+        const v = $('vid');
+        if (!busy && !asking && Date.now() > cooldown && users.length && v.readyState >= 2 && v.videoWidth > 0) {
+          const d = await detect(v);
+          $('dot').classList.toggle('on', !!d);
+          if (d) {
+            const m = new faceapi.FaceMatcher(
+              users.map(u => new faceapi.LabeledFaceDescriptors(u.name, [new Float32Array(u.desc)])),
+              0.6
+            ).findBestMatch(d.descriptor);
+
+            if (m.label !== 'unknown') {
+              stableCount = m.label === stableName ? stableCount + 1 : 1;
+              stableName = m.label;
+              $('recoTxt').textContent = 'Hola, ' + m.label;
+              if (stableCount >= 2) {
+                stableCount = 0;
+                const u = users.find(x => x.name === m.label);
+                const r = recipes.find(x => x.id === u.recipeId);
+                if (r) {
+                  asking = true;
+                  const ok = await ask(`Hola ${esc(u.name)} 👋`, `¿Te preparo tu <b>${r.emoji} ${esc(r.name)}</b>?`, 'Sí, preparar');
+                  asking = false;
+                  cooldown = Date.now() + 10000;
+                  if (ok) prepare(r);
+                } else {
+                  cooldown = Date.now() + 10000;
+                }
+              }
+            } else {
+              stableCount = 0;
+              $('recoTxt').textContent = 'No te reconozco todavía';
+            }
+          } else {
+            stableCount = 0;
+            $('recoTxt').textContent = 'Esperando a alguien…';
+          }
+        }
+      } catch (e) {
+        console.error(e);
+        $('recoTxt').textContent = 'Error IA: ' + e.message;
+      }
+      setTimeout(loop, 600);
+    }
+
+    function renderAll() { renderHome(); renderDrinks(); renderFoods(); renderPeople(); renderSettings(); }
+    (async function init() {
+      $('host').value = localStorage.getItem('omni2_host') || '192.168.1.69';
+      $('port').value = localStorage.getItem('omni2_port') || '9001';
+      renderAll();
+      connect();
+      try {
+        await Promise.all([
+          faceapi.nets.ssdMobilenetv1.loadFromUri(MODELS),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODELS),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODELS)
+        ]);
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        $('vid').srcObject = stream;
+        $('vid2').srcObject = stream;
+        $('recoTxt').textContent = 'Esperando a alguien…';
+        loop();
+      } catch (e) {
+        $('recoTxt').textContent = 'Cámara/IA no disponible: ' + e.message;
+      }
+    })();
+  </script>
+</body>
+
+</html>

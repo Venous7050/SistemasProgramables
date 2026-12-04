@@ -1,0 +1,25 @@
+SALIDA ESPERADA SIMULADA — RECONOCIMIENTO DE IMAGENES SMARTLOCKER
+
+AVISO: Esta salida es ilustrativa y fue construida a partir de los mensajes print() y las ramas de reconocer.py. No proviene de una captura ni de una ejecucion real. El score de ejemplo es inventado unicamente para mostrar la rama de persona permitida.
+
+[Inicio esperado]
+Referencia OK: <ruta_del_proyecto>\servidor\ia\permitidos\autorizado.jpg
+Esperando modo rostro (pulsa A en el pad)...
+Ctrl+C para salir
+MQTT rostro: 1
+Modo rostro activo → pidiendo foto a la CAM...
+  Descargando foto (intento 1/3)...
+Similitud: 0.412 (umbral 0.29)
+>>> PERSONA PERMITIDA → enviando abrir
+>>> MQTT: abrir (cmd=1) enviado
+Esperando otra vez la tecla A...
+
+La ruta mostrada arriba se sustituye por la ruta local real. El valor 0.412 es ficticio y solo ilustra un resultado >= 0.29. En un caso real el score depende de la captura y la referencia.
+
+[Otras salidas que el codigo puede producir]
+- Si no se detecta rostro: '>>> SIN CARA: no se detecto rostro en la foto de la CAM' y recomendacion de acercarse, mejorar la luz y pulsar A de nuevo.
+- Si la cara no supera el umbral: '>>> NO autorizado (cara detectada pero no coincide)'. En esa rama el programa no publica cmd=1.
+- Si la CAM no entrega 30,720 bytes RGB565: reintentos y luego 'Sin foto en /foto_ia. ¿Salio 'Foto IA lista' en la CAM?'.
+
+Flujo implementado: el ESP32 publica el modo rostro por MQTT; el proceso Python solicita la imagen a la ruta HTTP /foto_ia, convierte RGB565, detecta el rostro con Haar Cascade y compara histogramas. Cuando similitud >= 0.29, publica '1' en el topico /cmd. El codigo no imprime un mensaje textual de 'frame procesado' ni registra la decision de IA en Firebase.
+

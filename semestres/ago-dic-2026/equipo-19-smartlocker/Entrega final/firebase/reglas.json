@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "accesos": {
+      ".read": "auth != null",
+      ".write": "auth != null && newData.val() == null",
+      "$id": {
+        ".write": "(newData.hasChildren(['hora', 'foto']) && !data.exists()) || (auth != null && !newData.exists())"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+FOTOGRAFÍA DE REFERENCIA PARA RECONOCIMIENTO FACIAL
+
+El reconocedor busca la imagen en esta ruta:
+  servidor/ia/permitidos/autorizado.jpg
+
+La foto personal no se incluye. Coloca aquí un JPEG de una sola persona, mirando de frente, con el rostro completo, centrado y enfocado. Usa luz frontal uniforme, evita sombras fuertes, contraluz, filtros, movimiento, reflejos, rostros adicionales y objetos que tapen las facciones. La cámara debe estar aproximadamente a la altura del rostro y el rostro debe ocupar una parte clara del encuadre.
+
+La ESP32-CAM captura a 160x120 píxeles. El nombre esperado es autorizado.jpg. Si cambias el nombre o ubicación, actualiza REF_PATH en reconocer.py.

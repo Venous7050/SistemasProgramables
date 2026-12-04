@@ -1,0 +1,12 @@
+node_modules/
+functions/node_modules/
+dist/
+.lan-dist/
+.private-evidence/
+functions/lib/
+coverage/
+playwright-report/
+test-results/
+.tools/
+.firebase/
+*.log

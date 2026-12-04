@@ -1,0 +1,16 @@
+<!--
+PROYECTO: MotoSOS
+MATERIA: Sistemas Programables
+INTEGRANTES:
+Alan Mauricio Martínez Coronado — 23240005
+Emmanuel Alejandro García Silva — 23240007
+Cristobal Guerrero Fernandez — 23240014
+OBJETIVO: Representar el recurso gráfico motosos.svg de la interfaz MotoSOS.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MotoSOS">
+  <rect width="512" height="512" rx="112" fill="#080c12"/>
+  <path d="M111 279c0-92 59-166 147-166 77 0 139 50 150 124l-67 17c-14-38-45-64-85-64-48 0-83 39-83 89v39H111v-39Z" fill="#11c5d9"/>
+  <path d="M167 313h238v39c0 26-21 47-47 47H214c-26 0-47-21-47-47v-39Z" fill="#eafcff"/>
+  <path d="M307 158c28 12 50 35 60 65l-63 16c-9-15-23-26-41-31l44-50Z" fill="#ffb020"/>
+  <circle cx="364" cy="352" r="17" fill="#080c12"/>
+</svg>

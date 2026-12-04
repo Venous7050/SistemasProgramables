@@ -1,0 +1,186 @@
+[
+  {
+    "archivo": "battery.py",
+    "sha256_original": "90ab7d3e32d15748c5821329d90058f48e3842994f0766abb28bbb29b4c7a8bb"
+  },
+  {
+    "archivo": "build_firmware.py",
+    "sha256_original": "54803ac0af55f37f04ccc2b3ab0eb53cae90494c2fdb83b4ae1e9a2368272be5"
+  },
+  {
+    "archivo": "build_light_firmware.py",
+    "sha256_original": "f03626cdf52d61d8b5bb0cf96ed74066979d7f41fac402700f2227f9087193b7"
+  },
+  {
+    "archivo": "control.py",
+    "sha256_original": "9eab5bb2e7d48af9279ab7e203328164477cf69595e1374f9bdab22fecb94052"
+  },
+  {
+    "archivo": "firebase_ca.py",
+    "sha256_original": "7aa0394844db931e0acd799ea9741070ebf94a5a0bf6d1e0f5d4347f0e2b8fa2"
+  },
+  {
+    "archivo": "firebase_config.py",
+    "sha256_original": "1e70ec19584990b20d6d2ad1eff258b94296d5adf8efde23df72540b55085a96"
+  },
+  {
+    "archivo": "firebase_sync.py",
+    "sha256_original": "bad13f431a2456005d85d846a6be33e34dd9de741f0f9e9e3a4e539ffb63c017"
+  },
+  {
+    "archivo": "main.py",
+    "sha256_original": "052211587d4ccdb8ec5698fc550ca1ddd4f477d6df8eb5f9cdddc1b72adc69e5"
+  },
+  {
+    "archivo": "mqtt_config.py",
+    "sha256_original": "6665c7a2d23466498984565bf47e5bb01a7e88fbf764dc74839e1f7ea8f57612"
+  },
+  {
+    "archivo": "mqtt_control.py",
+    "sha256_original": "f7bb5acc22f553a1a237b2d01d6f0bac1c11b52e4adaa025f2174d1aeeda9e76"
+  },
+  {
+    "archivo": "navigation.py",
+    "sha256_original": "0e02ff37b262a70a6e1885a73febedc1e3580a0eb196b1fd5b74da282589e03a"
+  },
+  {
+    "archivo": "prueba_bateria.py",
+    "sha256_original": "b8c8e8839fb436d55e3180faa03d5725c4c35c9fefb94df0491377b5020cade9"
+  },
+  {
+    "archivo": "test_battery.py",
+    "sha256_original": "313ca855120f08197b5586aee21acbd114baad88f5403325ec01073c5ff1fb40"
+  },
+  {
+    "archivo": "test_control.py",
+    "sha256_original": "dba43a37c3e285e86145c685e6205565fe6b8f4b9d79a79b24dd6635672580e0"
+  },
+  {
+    "archivo": "test_firebase.py",
+    "sha256_original": "032c186000e172ea5f572daef62132f737f892b10699f01658e8322c1f6e7eef"
+  },
+  {
+    "archivo": "test_light_loader.py",
+    "sha256_original": "9e5d398f1de947b1bf8617a0bdaf5967ac93bcdb7fc425b900c3b0ab543c1b44"
+  },
+  {
+    "archivo": "test_main.py",
+    "sha256_original": "114f4ca60c6c798a50e9f871adca31e981b23fe0259a1cf5c8e3e463a183b12d"
+  },
+  {
+    "archivo": "test_mqtt.py",
+    "sha256_original": "af823a3d53b820aeaf5038ede07324ddab73b32d102a3b831ffe8783ef26e2bc"
+  },
+  {
+    "archivo": "test_navigation.py",
+    "sha256_original": "a147adb8749d6a86755de281d6b49e3e402d35c41a15010b4d9403cc7a252ba4"
+  },
+  {
+    "archivo": "test_recovery.py",
+    "sha256_original": "b4be8dddea926eda5bd9ec4b514b4dffab96482fdaeda482229a2e04a71ddddc"
+  },
+  {
+    "archivo": "test_wifi_connection.py",
+    "sha256_original": "72e243847293201118bf222a6c17c8c41ef8c7d2c649bf4900c0edf2440167e9"
+  },
+  {
+    "archivo": "wifi_connection.py",
+    "sha256_original": "ffec86dce536cf5ba3fcfb5831326f9adcfcbe83488c2103c743d7c0948b3e00"
+  },
+  {
+    "archivo": "vision/detectar.py",
+    "sha256_original": "bb21c0367e38314ba897d86f66f401bc6016794ecdefd46ff1e720d1b8eeae16"
+  },
+  {
+    "archivo": "vision/entrenar.py",
+    "sha256_original": "9f7b801e117e847b0ca158732354ad1ae29854fe45198022ab5d3ac4c3596f9b"
+  },
+  {
+    "archivo": "vision/preparar.py",
+    "sha256_original": "c2120f051ec484f0f14ba3a883ba32efe8e0ef1c37e221850f4c4390a0dc3c84"
+  },
+  {
+    "archivo": "vision/ejecutar.ps1",
+    "sha256_original": "eabf6333914e0ae670e890a6c7ddc804eb431d3c7b4468bf8718ad37d051b9fb"
+  },
+  {
+    "archivo": "vision/esp32_cam/esp32_cam.ino",
+    "sha256_original": "e12349e1768b763a8d04fb190b2fb17a34be483fbe54d9c9d6546e2e286d7682"
+  },
+  {
+    "archivo": "vision/esp32_cam/wifi.example.h",
+    "sha256_original": "f91a8da130848a7ee9774af5040b07e9f4fa7be377fd08f3eee8db0a2c4062b1"
+  },
+  {
+    "archivo": "firmware_ligero/main.py",
+    "sha256_original": "21d63b290c59905ff39dc434ac7b6f892b802621d944cf5b61ca6c90b1eea95a"
+  },
+  {
+    "archivo": "firmware_ligero/diagnostico_memoria.py",
+    "sha256_original": "0e520196d21d70b61ff11e9b7baf7f5f6005959f101c4bcc249bc118409214ce"
+  },
+  {
+    "archivo": "firmware_ligero/index.html",
+    "sha256_original": "2b9787967d8fd4c50aed304ea0b5d14a2fbe60d27b0efa284b10bf8f8f8d6489"
+  },
+  {
+    "archivo": "prueba_rc522/mfrc522.py",
+    "sha256_original": "03e3fbc1970e098e33cca07a46c49374cf0bf7a6abcce5ec18b9bbed8e659255"
+  },
+  {
+    "archivo": "prueba_rc522/prueba_rc522.py",
+    "sha256_original": "13f3c7845162d8a5a28f29e25581971873e93a6dfed3faf188b6e9dda69cbeb7"
+  },
+  {
+    "archivo": "requirements.txt",
+    "sha256_original": "cb267932b51fbe5c7f9fef3e768f41d58fc82b37ae30d60ca11bffea3e26f46d"
+  },
+  {
+    "archivo": "vision/requirements.txt",
+    "sha256_original": "26e628294e3408110b3bf60adc575c921514e69fde08ae9c887e2ac22b0a5167"
+  },
+  {
+    "archivo": "firmware_ligero/app.py",
+    "sha256_original": "0b1b61018f447f87a5a32c58e35220c6d99cd844cb5842759423782c6f0b8045"
+  },
+  {
+    "archivo": "firmware_ligero/battery.py",
+    "sha256_original": "39d4fe4a62e6b7b2eea48f5c5f789a0bc898adcdb4c41fd16d5a50238836ee2d"
+  },
+  {
+    "archivo": "firmware_ligero/control.py",
+    "sha256_original": "77bdd77a9c009ccbb635c3fdcbab3f6ef7ac83a4519d1194aa4c5500436a3474"
+  },
+  {
+    "archivo": "firmware_ligero/firebase_ca.py",
+    "sha256_original": "a9cbf406db685706abe41cdde9e894af744895a9afe3d0680f903e486dc56cad"
+  },
+  {
+    "archivo": "firmware_ligero/firebase_config.py",
+    "sha256_original": "003ff0aa7f59df7f948287c8c55258f1ddbd6611b1c7d540efd3c23fc3f19b6e"
+  },
+  {
+    "archivo": "firmware_ligero/firebase_sync.py",
+    "sha256_original": "00d10f35d01a3de0305a39ede05a7895fe67baa7d6e2ea5dca2b44198d87e40a"
+  },
+  {
+    "archivo": "firmware_ligero/mqtt_config.py",
+    "sha256_original": "e66a0a421fc1a67443f8be717e0711eb7d7a46ea3b3d7ae8005b90f1f3b87834"
+  },
+  {
+    "archivo": "firmware_ligero/mqtt_control.py",
+    "sha256_original": "1c0723395764cd0d0c9c7cf8c96e4c98ba4ecbdd1b17abc998966f254d9482ad"
+  },
+  {
+    "archivo": "firmware_ligero/navigation.py",
+    "sha256_original": "900289a8559c5318830f6820542d8542df867b6c1e2b2c57cd6a6fd12b32bfc7"
+  },
+  {
+    "archivo": "firmware_ligero/wifi_connection.py",
+    "sha256_original": "d31b8b7666ef0e3533de2d8155cc5ff2a70899da15fe252bc34deaa7af0d38c5"
+  },
+  {
+    "archivo": "firmware_esp32/main.py",
+    "sha256_original": "01b09aa1dc393bf9f5820a0e2b86981e3f0518df3240b7cba521d9f5c62f9fa4"
+  }
+]

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Préstamos electrónicos</string>
+    <string name="hce_service_desc">Tarjeta Virtual Sistema SPE</string>
+    <string name="hce_aid_desc">Acceso de estudiante a estación ESP32</string>
+</resources>

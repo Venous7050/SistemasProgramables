@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.lan-dist/
+.env.lan
+.private-evidence/
+**/*-key.pem
+coverage/
+playwright-report/
+test-results/
+.firebase/
+.tools/
+.env
+.env.local
+.env.*.local
+functions/lib/
+functions/node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Never commit credentials or private evidence.
+**/serviceAccountKey.json
+**/secrets/
+**/evidencias/
+
+# Python audit tooling cache.
+__pycache__/

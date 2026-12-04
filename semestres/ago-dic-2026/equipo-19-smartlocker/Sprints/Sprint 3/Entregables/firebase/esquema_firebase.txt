@@ -1,0 +1,13 @@
+ESQUEMA OBSERVADO EN EL CÓDIGO DE SMARTLOCKER
+
+Ruta:
+/accesos/{id_generado_por_firebase}/
+  hora: texto con fecha y hora local
+  formato: "RGB565"
+  ancho: 160
+  alto: 120
+  foto: imagen codificada en Base64
+  metodo: "acceso"
+
+La ESP32-CAM envía un POST a /accesos.json cuando recibe el tópico .../foto con valor 1. La hora se sincroniza con NTP y el desplazamiento horario configurado en el código es -6.
+

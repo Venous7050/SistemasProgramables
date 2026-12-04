@@ -1,0 +1,509 @@
+<section class="space-y-6">
+  <!-- Bienvenida y acciones -->
+  <div class="bg-base-200 border border-base-300 rounded-box p-5 shadow-sm">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="size-12 rounded-box bg-primary/15 text-primary flex items-center justify-center shrink-0">
+          <svg lucideLayoutDashboard size="24"></svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xl font-bold tracking-tight">
+              Bienvenido, {{ user()?.name }} {{ user()?.lastName }}
+            </h2>
+            @if (isAdmin()) {
+              <span class="badge badge-primary badge-sm font-medium">Administrador</span>
+            } @else if (isStudent()) {
+              <span class="badge badge-secondary badge-sm font-medium">Estudiante</span>
+            }
+          </div>
+          <p class="text-sm text-base-content/70 mt-0.5">
+            @if (isAdmin()) {
+              Resumen general de préstamos, inventario de materiales y gestión académica.
+            } @else {
+              Resumen de tus préstamos de laboratorio y catálogo de materiales disponibles.
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline gap-2"
+          [disabled]="isRefreshing()"
+          (click)="refreshDashboard()"
+        >
+          <svg
+            lucideRefreshCw
+            size="16"
+            [class.animate-spin]="isRefreshing()"
+          ></svg>
+          Actualizar
+        </button>
+        <a routerLink="/panel/prestamos" class="btn btn-sm btn-primary gap-2">
+          <svg lucideArrowLeftRight size="16"></svg>
+          {{ isAdmin() ? 'Ir a Préstamos' : 'Mis Préstamos' }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  @if (hasLoadError()) {
+    <div role="alert" class="alert alert-warning">
+      <span>Algunas métricas del panel no pudieron cargarse por completo. Puedes reintentar con "Actualizar".</span>
+    </div>
+  }
+
+  <!-- Tarjetas de métricas principales (KPIs) -->
+  <div
+    class="grid gap-4"
+    [class]="isAdmin() ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'"
+  >
+    <!-- Préstamos activos -->
+    <a
+      routerLink="/panel/prestamos"
+      class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-warning/60 transition-colors flex items-center justify-between gap-4"
+    >
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+          Préstamos activos
+        </p>
+        @if (activeLoansResource.isLoading()) {
+          <div class="skeleton h-8 w-16 mt-2"></div>
+        } @else {
+          <p class="text-3xl font-bold mt-1">{{ activeLoansCount() }}</p>
+        }
+        <p class="text-xs text-base-content/60 mt-1">
+          {{ isAdmin() ? 'Materiales actualmente prestados' : 'Pendientes por devolver' }}
+        </p>
+      </div>
+      <div class="size-12 rounded-box bg-warning/15 text-warning flex items-center justify-center shrink-0">
+        <svg lucideClock size="24"></svg>
+      </div>
+    </a>
+
+    <!-- Préstamos finalizados -->
+    <a
+      routerLink="/panel/prestamos"
+      class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-success/60 transition-colors flex items-center justify-between gap-4"
+    >
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+          Préstamos devueltos
+        </p>
+        @if (finishedLoansResource.isLoading()) {
+          <div class="skeleton h-8 w-16 mt-2"></div>
+        } @else {
+          <p class="text-3xl font-bold mt-1">{{ finishedLoansCount() }}</p>
+        }
+        <p class="text-xs text-base-content/60 mt-1">
+          {{ isAdmin() ? 'Entregas completadas' : 'Historial finalizado' }}
+        </p>
+      </div>
+      <div class="size-12 rounded-box bg-success/15 text-success flex items-center justify-center shrink-0">
+        <svg lucideCircleCheck size="24"></svg>
+      </div>
+    </a>
+
+    <!-- Total de préstamos (solo tarjeta destacada para Estudiante; Admin tiene 6 tarjetas con Estudiantes/Cajones/Grupos) -->
+    @if (isStudent()) {
+      <a
+        routerLink="/panel/prestamos"
+        class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-info/60 transition-colors flex items-center justify-between gap-4"
+      >
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+            Total de préstamos
+          </p>
+          @if (activeLoansResource.isLoading() || finishedLoansResource.isLoading()) {
+            <div class="skeleton h-8 w-16 mt-2"></div>
+          } @else {
+            <p class="text-3xl font-bold mt-1">{{ totalLoansCount() }}</p>
+          }
+          <p class="text-xs text-base-content/60 mt-1">Acumulado histórico</p>
+        </div>
+        <div class="size-12 rounded-box bg-info/15 text-info flex items-center justify-center shrink-0">
+          <svg lucideArrowLeftRight size="24"></svg>
+        </div>
+      </a>
+    }
+
+    <!-- Materiales -->
+    <a
+      routerLink="/panel/materiales"
+      class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-primary/60 transition-colors flex items-center justify-between gap-4"
+    >
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+          Materiales
+        </p>
+        @if (materialsResource.isLoading()) {
+          <div class="skeleton h-8 w-16 mt-2"></div>
+        } @else {
+          <p class="text-3xl font-bold mt-1">{{ materialsCount() }}</p>
+        }
+        <p class="text-xs text-base-content/60 mt-1">Registrados en inventario</p>
+      </div>
+      <div class="size-12 rounded-box bg-primary/15 text-primary flex items-center justify-center shrink-0">
+        <svg lucidePackage size="24"></svg>
+      </div>
+    </a>
+
+    @if (isAdmin()) {
+      <!-- Estudiantes -->
+      <a
+        routerLink="/panel/estudiantes"
+        class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-info/60 transition-colors flex items-center justify-between gap-4"
+      >
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+            Estudiantes
+          </p>
+          @if (adminOverviewResource.isLoading()) {
+            <div class="skeleton h-8 w-16 mt-2"></div>
+          } @else {
+            <p class="text-3xl font-bold mt-1">{{ studentsCount() }}</p>
+          }
+          <p class="text-xs text-base-content/60 mt-1">Alumnos registrados</p>
+        </div>
+        <div class="size-12 rounded-box bg-info/15 text-info flex items-center justify-center shrink-0">
+          <svg lucideGraduationCap size="24"></svg>
+        </div>
+      </a>
+
+      <!-- Cajones -->
+      <a
+        routerLink="/panel/cajones"
+        class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-secondary/60 transition-colors flex items-center justify-between gap-4"
+      >
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+            Cajones
+          </p>
+          @if (adminOverviewResource.isLoading()) {
+            <div class="skeleton h-8 w-16 mt-2"></div>
+          } @else {
+            <p class="text-3xl font-bold mt-1">{{ bucketsCount() }}</p>
+          }
+          <p class="text-xs text-base-content/60 mt-1">Contenedores configurados</p>
+        </div>
+        <div class="size-12 rounded-box bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+          <svg lucideArchive size="24"></svg>
+        </div>
+      </a>
+
+      <!-- Grupos -->
+      <a
+        routerLink="/panel/grupos"
+        class="bg-base-200 border border-base-300 rounded-box p-4 shadow-sm hover:border-accent/60 transition-colors flex items-center justify-between gap-4"
+      >
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+            Grupos
+          </p>
+          @if (adminOverviewResource.isLoading()) {
+            <div class="skeleton h-8 w-16 mt-2"></div>
+          } @else {
+            <p class="text-3xl font-bold mt-1">{{ groupsCount() }}</p>
+          }
+          <p class="text-xs text-base-content/60 mt-1">Grupos académicos</p>
+        </div>
+        <div class="size-12 rounded-box bg-accent/15 text-accent flex items-center justify-center shrink-0">
+          <svg lucideUsers size="24"></svg>
+        </div>
+      </a>
+    }
+  </div>
+
+  <!-- Resumen de cumplimiento y accesos rápidos -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Balance de préstamos -->
+    <div class="bg-base-200 border border-base-300 rounded-box p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <svg lucideTrendingUp size="18" class="text-primary"></svg>
+            <h3 class="font-bold text-base">Estado de Préstamos</h3>
+          </div>
+          <span class="badge badge-ghost badge-sm font-mono">{{ totalLoansCount() }} total</span>
+        </div>
+
+        <div class="flex items-baseline justify-between mb-2">
+          <span class="text-sm text-base-content/70">Tasa de devolución</span>
+          <span class="text-2xl font-bold text-success">{{ returnRate() }}%</span>
+        </div>
+
+        <progress
+          class="progress progress-success w-full h-3"
+          [value]="returnRate()"
+          max="100"
+        ></progress>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-base-300">
+        <div class="bg-base-100 rounded-box p-3 border border-base-300">
+          <span class="text-xs text-base-content/60 block">Activos</span>
+          <span class="text-lg font-bold text-warning">{{ activeLoansCount() }}</span>
+        </div>
+        <div class="bg-base-100 rounded-box p-3 border border-base-300">
+          <span class="text-xs text-base-content/60 block">Finalizados</span>
+          <span class="text-lg font-bold text-success">{{ finishedLoansCount() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="lg:col-span-2 bg-base-200 border border-base-300 rounded-box p-5 shadow-sm">
+      <div class="flex items-center gap-2 mb-4">
+        <svg lucideLayers size="18" class="text-primary"></svg>
+        <h3 class="font-bold text-base">Accesos Rápidos</h3>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        @for (item of quickLinks(); track item.path) {
+          <a
+            [routerLink]="item.path"
+            class="group bg-base-100 border border-base-300 rounded-box p-3.5 hover:border-primary/60 hover:bg-base-100/80 transition-all flex items-center justify-between gap-3"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="size-10 rounded-box bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                @switch (item.icon) {
+                  @case ('loans') {
+                    <svg lucideArrowLeftRight size="18"></svg>
+                  }
+                  @case ('materials') {
+                    <svg lucidePackage size="18"></svg>
+                  }
+                  @case ('buckets') {
+                    <svg lucideArchive size="18"></svg>
+                  }
+                  @case ('students') {
+                    <svg lucideGraduationCap size="18"></svg>
+                  }
+                  @case ('groups') {
+                    <svg lucideUsers size="18"></svg>
+                  }
+                }
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate">{{ item.label }}</p>
+                <p class="text-xs text-base-content/60 truncate">{{ item.description }}</p>
+              </div>
+            </div>
+            <svg
+              lucideArrowRight
+              size="16"
+              class="text-base-content/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0"
+            ></svg>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Actividad reciente e inventario -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Préstamos recientes -->
+    <div class="lg:col-span-2 bg-base-200 border border-base-300 rounded-box shadow-sm overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-base-300">
+        <div>
+          <h3 class="font-bold text-base">Préstamos Recientes</h3>
+          <p class="text-xs text-base-content/60">
+            {{ isAdmin() ? 'Últimos movimientos registrados en el sistema' : 'Tus últimos préstamos registrados' }}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="join">
+            <button
+              type="button"
+              class="join-item btn btn-xs"
+              [class.btn-active]="recentLoanFilter() === 'all'"
+              (click)="setRecentLoanFilter('all')"
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              class="join-item btn btn-xs"
+              [class.btn-active]="recentLoanFilter() === 'active'"
+              (click)="setRecentLoanFilter('active')"
+            >
+              Activos
+            </button>
+          </div>
+          <a routerLink="/panel/prestamos" class="btn btn-xs btn-ghost text-primary">
+            Ver todos
+          </a>
+        </div>
+      </div>
+
+      <ul class="divide-y divide-base-300">
+        @if (recentLoansResource.isLoading()) {
+          @for (item of [1, 2, 3]; track item) {
+            <li class="p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 w-full">
+                <div class="skeleton size-10 rounded-box shrink-0"></div>
+                <div class="space-y-2 w-full max-w-xs">
+                  <div class="skeleton h-4 w-3/4"></div>
+                  <div class="skeleton h-3 w-1/2"></div>
+                </div>
+              </div>
+              <div class="skeleton h-5 w-20"></div>
+            </li>
+          }
+        } @else if (recentLoansResource.error()) {
+          <li class="p-4 text-sm text-error">
+            No se pudieron cargar los préstamos recientes.
+          </li>
+        } @else if (recentLoans().length === 0) {
+          <li class="p-6 text-center text-sm text-base-content/60">
+            No hay préstamos para mostrar en esta vista.
+          </li>
+        } @else {
+          @for (loan of recentLoans(); track loan.id) {
+            <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-base-100/50 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="size-10 rounded-box bg-neutral text-neutral-content flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                  {{ loan.material.name.substring(0, 2) }}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm truncate">
+                    {{ loan.material.name }}
+                    <span class="text-xs font-normal text-base-content/60 ml-1">
+                      ({{ loan.material.materialUid }})
+                    </span>
+                  </div>
+                  @if (isAdmin()) {
+                    <div class="text-xs text-base-content/70 truncate">
+                      {{ loan.user.name }} {{ loan.user.lastName }}
+                      <span class="text-base-content/50">· {{ loan.user.email }}</span>
+                    </div>
+                  }
+                  <div class="text-xs text-base-content/60 mt-0.5">
+                    Inicio: {{ loan.startDate | date: 'dd/MM/yyyy HH:mm' }}
+                    @if (loan.endDate) {
+                      <span class="ml-2">| Fin: {{ loan.endDate | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                @if (loan.endDate) {
+                  <span class="badge badge-success badge-sm font-medium">Devuelto</span>
+                } @else {
+                  <span class="badge badge-warning badge-sm font-medium">En préstamo</span>
+                }
+              </div>
+            </li>
+          }
+        }
+      </ul>
+    </div>
+
+    <!-- Columna derecha: Materiales y Cajones -->
+    <div class="space-y-6">
+      <!-- Materiales recientes -->
+      <div class="bg-base-200 border border-base-300 rounded-box shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between p-4 border-b border-base-300">
+          <div>
+            <h3 class="font-bold text-base">Materiales</h3>
+            <p class="text-xs text-base-content/60">Últimos registrados</p>
+          </div>
+          <a routerLink="/panel/materiales" class="btn btn-xs btn-ghost text-primary">
+            Ver todos
+          </a>
+        </div>
+
+        <ul class="divide-y divide-base-300">
+          @if (materialsResource.isLoading()) {
+            @for (item of [1, 2, 3]; track item) {
+              <li class="p-3.5 flex items-center gap-3">
+                <div class="skeleton size-10 rounded-box shrink-0"></div>
+                <div class="space-y-2 w-full">
+                  <div class="skeleton h-4 w-2/3"></div>
+                  <div class="skeleton h-3 w-1/3"></div>
+                </div>
+              </li>
+            }
+          } @else if (materialsResource.error()) {
+            <li class="p-4 text-sm text-error">
+              No se pudieron cargar los materiales.
+            </li>
+          } @else if (recentMaterials().length === 0) {
+            <li class="p-5 text-center text-sm text-base-content/60">
+              No hay materiales registrados.
+            </li>
+          } @else {
+            @for (material of recentMaterials(); track material.id) {
+              <li class="p-3.5 flex items-center justify-between gap-3 hover:bg-base-100/50 transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img
+                    class="size-10 rounded-box object-cover shrink-0 border border-base-300"
+                    alt="Material de laboratorio"
+                    src="/material-placeholder.jpg"
+                  />
+                  <div class="min-w-0">
+                    <p class="font-medium text-sm truncate">{{ material.name }}</p>
+                    <p class="text-xs uppercase font-mono text-base-content/60 truncate">
+                      {{ material.materialUid }}
+                    </p>
+                  </div>
+                </div>
+                @if (material.bucketId) {
+                  <span class="badge badge-ghost badge-xs shrink-0">En cajón</span>
+                } @else {
+                  <span class="badge badge-outline badge-xs shrink-0">Sin cajón</span>
+                }
+              </li>
+            }
+          }
+        </ul>
+      </div>
+
+      <!-- Cajones (solo Admin) -->
+      @if (isAdmin()) {
+        <div class="bg-base-200 border border-base-300 rounded-box shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between p-4 border-b border-base-300">
+            <div>
+              <h3 class="font-bold text-base">Cajones</h3>
+              <p class="text-xs text-base-content/60">Contenedores registrados</p>
+            </div>
+            <a routerLink="/panel/cajones" class="btn btn-xs btn-ghost text-primary">
+              Ver todos
+            </a>
+          </div>
+
+          <ul class="divide-y divide-base-300">
+            @if (adminOverviewResource.isLoading()) {
+              @for (item of [1, 2]; track item) {
+                <li class="p-3.5 flex items-center gap-3">
+                  <div class="skeleton size-9 rounded-box shrink-0"></div>
+                  <div class="skeleton h-4 w-1/2"></div>
+                </li>
+              }
+            } @else if (recentBuckets().length === 0) {
+              <li class="p-5 text-center text-sm text-base-content/60">
+                No hay cajones registrados.
+              </li>
+            } @else {
+              @for (bucket of recentBuckets(); track bucket.id) {
+                <li class="p-3.5 flex items-center justify-between gap-3 hover:bg-base-100/50 transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="size-9 rounded-box bg-base-100 border border-base-300 flex items-center justify-center font-bold font-mono text-primary text-xs shrink-0">
+                      #{{ bucket.bucketNumber }}
+                    </div>
+                    <p class="font-medium text-sm truncate">{{ bucket.name }}</p>
+                  </div>
+                  <span class="text-xs text-base-content/50 shrink-0">Cajón {{ bucket.bucketNumber }}</span>
+                </li>
+              }
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
+</section>

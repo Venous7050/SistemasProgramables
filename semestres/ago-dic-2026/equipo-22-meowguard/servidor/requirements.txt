@@ -1,0 +1,7 @@
+# MEOWGUARD — Sistemas Programables
+# Integrantes: Mónica Moreno Torres (23241119) y Leonardo Gael Niño Cabrera (23240382)
+# Archivo: requirements.txt
+# Objetivo: Instalar desde la raíz las dependencias Python de la visión en la computadora.
+
+# Dependencias para la computadora (visión). El ESP32 usa MicroPython.
+-r vision/requirements.txt

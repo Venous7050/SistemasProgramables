@@ -1,0 +1,13 @@
+{
+  "functions": [{ "source": "functions", "codebase": "default", "runtime": "nodejs22" }],
+  "database": { "rules": "database.rules.json" },
+  "storage": { "rules": "storage.rules" },
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 19099 },
+    "database": { "host": "127.0.0.1", "port": 19000 },
+    "functions": { "host": "127.0.0.1", "port": 15001 },
+    "storage": { "host": "127.0.0.1", "port": 19199 },
+    "ui": { "enabled": false },
+    "singleProjectMode": false
+  }
+}

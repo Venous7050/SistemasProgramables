@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "accesos": {
+      ".read": "auth != null",
+      ".write": "newData.hasChildren(['hora', 'foto']) || newData.val() == null"
+    }
+  }
+}
