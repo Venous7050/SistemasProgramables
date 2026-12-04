@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   Comunicacion_MQTT_cam.py
 # Objetivo:  Establecer la conexión Wi-Fi y la publicación de datos hacia el broker MQTT (Cámara)
 # Equipo:    Montoya Chávez Ángel Eduardo

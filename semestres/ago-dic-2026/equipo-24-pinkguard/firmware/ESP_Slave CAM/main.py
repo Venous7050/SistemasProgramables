@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   main.py
 # Objetivo:  Inicializar los componentes del ESP32 esclavo y ejecutar su bucle principal
 # Equipo:    Montoya Chávez Ángel Eduardo
@@ -16,9 +16,9 @@ from FSM_ESCLAVO import FSM_Camara
 if __name__ == "__main__":
     # 1. Iniciar MQTT y Wi-Fi
     mqtt_esclavo = Comunicacion_MQTT_Cam(
-        ssid="tvnetkom 522-2.4G", 
-        password="GPON00855522", 
-        broker_ip="192.168.1.43"
+        ssid="SSID", 
+        password="CONTRASEÑA", 
+        broker_ip="IP_servidor MQTT"
     )
     mqtt_esclavo.iniciar_comunicacion()
     

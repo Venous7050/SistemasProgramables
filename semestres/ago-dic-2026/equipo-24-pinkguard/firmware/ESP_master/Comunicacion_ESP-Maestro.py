@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   Comunicacion_ESP-Maestro.py
 # Objetivo:  Enviar un pulso digital vía GPIO para activar el ESP32 secundario (Cámara)
 # Equipo:    Montoya Chávez Ángel Eduardo
