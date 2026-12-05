@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MasaViva · Monitor de masa madre</title>
+<!-- Librería MQTT para el navegador (se conecta al bróker por WebSockets) -->
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+<style>
+  :root {
+    --fondo: #f6efe4;
+    --tarjeta: #fffaf2;
+    --borde: #e6d6bd;
+    --texto: #3b2a1a;
+    --suave: #8a7358;
+    --trigo: #c8893a;
+    --trigo-oscuro: #9c6424;
+    --verde: #4f8a4b;
+    --amarillo: #d9a521;
+    --rojo: #c0482f;
+    --radio: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+    padding: 18px 24px;
+    background: var(--texto); color: #fff7ea;
+  }
+  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .5px; }
+  header h1 span { color: var(--trigo); }
+  header p { margin: 2px 0 0; font-size: .85rem; opacity: .75; }
+  .badge {
+    padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    background: #6b5a48; color: #fff;
+  }
+  .badge.ok { background: var(--verde); }
+  .badge.mal { background: var(--rojo); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+
+  .grid-sensores { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+
+  .card {
+    background: var(--tarjeta); border: 1px solid var(--borde);
+    border-radius: var(--radio); padding: 16px 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--trigo-oscuro); }
+  .etiqueta { font-size: .8rem; color: var(--suave); text-transform: uppercase; letter-spacing: .5px; }
+  .valor { font-size: 2rem; font-weight: 700; margin-top: 4px; }
+  .valor small { font-size: 1rem; font-weight: 500; color: var(--suave); }
+
+  .barra { height: 10px; background: #efe2cd; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+  .barra > div { height: 100%; width: 0%; background: var(--trigo); transition: width .5s; }
+
+  .estado-box { font-size: 1.1rem; font-weight: 700; padding: 10px 12px; border-radius: 10px; background: #efe2cd; }
+  .estado-box.verde { background: #dcebd5; color: #2f5d2c; }
+  .estado-box.amarillo { background: #f7e7b8; color: #7a5a06; }
+  .estado-box.rojo { background: #f5d3c9; color: #8a2d18; }
+
+  .camara { width: 100%; aspect-ratio: 4 / 3; background: #2b2118; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .camara img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .camara span { color: #cbb89c; font-size: .9rem; padding: 10px; text-align: center; }
+  .nota { font-size: .8rem; color: var(--suave); margin-top: 8px; }
+
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button {
+    border: 1px solid var(--trigo-oscuro); background: #fff; color: var(--trigo-oscuro);
+    padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: .9rem;
+  }
+  button:hover { background: #f3e4cc; }
+  button.primario { background: var(--trigo); color: #fff; border-color: var(--trigo); }
+  button.primario:hover { background: var(--trigo-oscuro); }
+  button.activo { background: var(--texto); color: #fff; border-color: var(--texto); }
+
+  .ia-hora { font-size: 2.2rem; font-weight: 800; color: var(--trigo-oscuro); }
+  .ia-sub { font-size: 1rem; margin-top: 2px; }
+  .ia-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .ia-datos div { background: #f3e7d4; border-radius: 10px; padding: 8px; text-align: center; }
+  .ia-datos b { display: block; font-size: 1.1rem; }
+  canvas { width: 100%; height: 220px; display: block; }
+
+  footer { text-align: center; font-size: .8rem; color: var(--suave); padding: 10px 0 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Masa<span>Viva</span></h1>
+  </div>
+  <div class="badge" id="badgeMqtt">Conectando a MQTT...</div>
+</header>
+
+<main>
+  <!-- ================= SENSORES ================= -->
+  <section class="grid-sensores">
+    <div class="card">
+      <div class="etiqueta">Temperatura</div>
+      <div class="valor" id="vTemp">--<small> °C</small></div>
+    </div>
+    <div class="card">
+      <div class="etiqueta">Humedad</div>
+      <div class="valor" id="vHum">--<small> %</small></div>
+    </div>
+    <div class="card">
+      <div class="etiqueta">Luz / Tapa</div>
+      <div class="valor" id="vLuz">--<small> %</small></div>
+      <div class="nota" id="vTapa">Tapa: --</div>
+    </div>
+    <div class="card">
+      <div class="etiqueta">Crecimiento</div>
+      <div class="valor" id="vCrec">--<small> %</small></div>
+      <div class="barra"><div id="barraCrec"></div></div>
+      <div class="nota" id="vDist">-- cm</div>
+    </div>
+    <div class="card">
+      <div class="etiqueta">Calefactor</div>
+      <div class="valor" id="vRele" style="font-size:1.5rem">--</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Estado de la incubadora</h2>
+    <div class="estado-box" id="vEstado">Esperando datos...</div>
+  </section>
+
+  <section class="grid-2">
+    <!-- ================= CÁMARA ================= -->
+    <div class="card">
+      <h2>📷 Cámara del frasco</h2>
+      <div class="camara">
+        <img id="foto" alt="Foto de la masa madre">
+        <span id="fotoTexto">Esperando la primera foto...</span>
+      </div>
+      <div class="nota" id="fotoHora">Última foto: --</div>
+      <div class="nota" id="camEstado">Cámara: sin noticias</div>
+      <div class="nota" id="vFoco">Foco: --</div>
+      <div class="botones">
+        <button class="primario" onclick="pedirFoto('foto')">Tomar foto</button>
+        <button id="btnFoco" onclick="alternarObservacion()">💡 Modo observación</button>
+      </div>
+      <div class="nota">El modo observación prende el foco, toma una foto y se apaga solo a los 3 min. Mientras está prendido, el sensor de luz no cuenta la tapa como abierta.</div>
+    </div>
+
+    <!-- ================= IA ================= -->
+    <div class="card">
+      <h2>⏱️ ¿Cuándo estará lista?</h2>
+      <div class="ia-hora" id="iaHora">--:--</div>
+      <div class="ia-sub" id="iaTexto">Juntando datos de crecimiento...</div>
+      <div class="ia-datos">
+        <div><span class="etiqueta">Velocidad</span><b id="iaVel">--</b></div>
+        <div><span class="etiqueta">Confianza</span><b id="iaConf">--</b></div>
+        <div><span class="etiqueta">Lecturas</span><b id="iaN">0</b></div>
+      </div>
+      <canvas id="grafica"></canvas>
+      <div class="botones">
+        <button onclick="nuevaAlimentacion()">La acabo de alimentar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTROLES ================= -->
+  <section class="card">
+    <h2>🎛️ Controles</h2>
+    <div class="etiqueta">Calefactor (relé)</div>
+    <div class="botones" id="botonesRele">
+      <button data-modo="AUTO" onclick="mandarRele('AUTO')">Automático</button>
+      <button data-modo="ON" onclick="mandarRele('ON')">Encender</button>
+      <button data-modo="OFF" onclick="mandarRele('OFF')">Apagar</button>
+    </div>
+    <div class="etiqueta" style="margin-top:14px">Buzzer</div>
+    <div class="botones">
+      <button onclick="publicar(TOPICS.ctrlBuzzer, 'ON')">Probar buzzer</button>
+    </div>
+  </section>
+</main>
+
+
+<script>
+// =====================================================================
+// 1. CONFIGURACIÓN (tiene que coincidir con el código de los ESP32)
+// =====================================================================
+const BROKER_URL   = "wss://test.mosquitto.org:8081/mqtt";   // MQTT por WebSocket seguro
+const FIREBASE_URL = "https://masaviva-default-rtdb.firebaseio.com";
+
+const TOPICS = {
+  temp:       "masaviva/sensor/temp",
+  hum:        "masaviva/sensor/hum",
+  luz:        "masaviva/sensor/luz",
+  tapa:       "masaviva/sensor/tapa",
+  crec:       "masaviva/sensor/crecimiento",
+  rele:       "masaviva/sensor/rele",
+  foco:       "masaviva/sensor/foco",
+  estado:     "masaviva/estado",
+  foto:       "masaviva/camara/foto",
+  camEstado:  "masaviva/camara/estado",
+  camTomar:   "masaviva/camara/tomar",
+  ctrlRele:   "masaviva/control/rele",
+  ctrlBuzzer: "masaviva/control/buzzer",
+  ctrlFoco:   "masaviva/control/foco"
+};
+
+const $ = (id) => document.getElementById(id);
+const decoder = new TextDecoder();
+let ultimaTemp = null;
+
+// =====================================================================
+// 2. CONEXIÓN MQTT
+// =====================================================================
+const client = mqtt.connect(BROKER_URL, {
+  clientId: "masaviva-web-" + Math.random().toString(16).slice(2, 10),
+  reconnectPeriod: 3000,
+  connectTimeout: 10000,
+  clean: true
+});
+
+client.on("connect", () => {
+  $("badgeMqtt").textContent = "MQTT conectado";
+  $("badgeMqtt").className = "badge ok";
+  client.subscribe("masaviva/#");
+});
+client.on("reconnect", () => {
+  $("badgeMqtt").textContent = "Reconectando...";
+  $("badgeMqtt").className = "badge";
+});
+client.on("offline", () => {
+  $("badgeMqtt").textContent = "Sin conexión";
+  $("badgeMqtt").className = "badge mal";
+});
+client.on("error", (e) => console.log("Error MQTT:", e));
+
+client.on("message", (topic, payload) => {
+  // La foto llega en binario (JPEG), lo demás es texto
+  if (topic === TOPICS.foto) { mostrarFoto(payload); return; }
+
+  const msg = decoder.decode(payload).trim();
+  switch (topic) {
+    case TOPICS.temp: {
+      const t = parseFloat(msg);
+      if (!isNaN(t)) ultimaTemp = t;
+      $("vTemp").innerHTML = (isNaN(t) ? "--" : t) + "<small> °C</small>";
+      break;
+    }
+    case TOPICS.hum:
+      $("vHum").innerHTML = (isNaN(parseFloat(msg)) ? "--" : parseFloat(msg)) + "<small> %</small>";
+      break;
+    case TOPICS.luz:
+      $("vLuz").innerHTML = parseInt(msg) + "<small> %</small>";
+      break;
+    case TOPICS.tapa:
+      $("vTapa").textContent = msg === "MODO OBSERVACION"
+        ? "Tapa: no se revisa (foco prendido)"
+        : "Tapa: " + msg;
+      break;
+    case TOPICS.foco:
+      mostrarFoco(msg);
+      break;
+    case TOPICS.crec:
+      mostrarCrecimiento(msg);
+      break;
+    case TOPICS.rele:
+      mostrarRele(msg);
+      break;
+    case TOPICS.estado:
+      mostrarEstado(msg);
+      break;
+    case TOPICS.camEstado:
+      $("camEstado").textContent = "Cámara: " + msg;
+      break;
+  }
+});
+
+function publicar(topic, mensaje) {
+  if (!client.connected) { alert("No hay conexión MQTT todavía"); return; }
+  client.publish(topic, mensaje);
+}
+function mandarRele(modo) { publicar(TOPICS.ctrlRele, modo); }
+function pedirFoto(tipo) {
+  publicar(TOPICS.camTomar, tipo);
+  $("fotoTexto").textContent = "Pidiendo foto...";
+}
+
+// =====================================================================
+// 3. MOSTRAR DATOS EN LA PÁGINA
+// =====================================================================
+function mostrarCrecimiento(msg) {
+  // Llega algo como "45% (12.0 cm)" o "Sin lectura"
+  const pct = parseInt(msg);
+  const cm = (msg.match(/\(([\d.]+)\s*cm\)/) || [])[1];
+  if (isNaN(pct)) {
+    $("vCrec").innerHTML = "--<small> %</small>";
+    $("vDist").textContent = msg;
+    return;
+  }
+  $("vCrec").innerHTML = pct + "<small> %</small>";
+  $("barraCrec").style.width = Math.min(100, pct) + "%";
+  $("vDist").textContent = cm ? cm + " cm al sensor" : "";
+  agregarPunto(Date.now(), pct, ultimaTemp, true);
+}
+
+function mostrarRele(msg) {
+  // Llega "ON (AUTO)" / "OFF (ON)" etc.
+  $("vRele").textContent = msg;
+  const modo = (msg.match(/\((\w+)\)/) || [])[1];
+  document.querySelectorAll("#botonesRele button").forEach(b => {
+    b.classList.toggle("activo", b.dataset.modo === modo);
+  });
+}
+
+// ----- Foco / modo observación -----
+let focoPrendido = false;
+function mostrarFoco(msg) {
+  // Llega "ON (175 s)" u "OFF"
+  focoPrendido = msg.startsWith("ON");
+  const seg = parseInt((msg.match(/\((\d+)\s*s\)/) || [])[1]);
+  let texto = "Foco: apagado";
+  if (focoPrendido) {
+    texto = "Foco: prendido · modo observación";
+    if (!isNaN(seg)) texto += " (se apaga en " + Math.floor(seg / 60) + ":" + String(seg % 60).padStart(2, "0") + ")";
+  }
+  $("vFoco").textContent = texto;
+  const b = $("btnFoco");
+  b.textContent = focoPrendido ? "💡 Apagar foco" : "💡 Modo observación";
+  b.classList.toggle("activo", focoPrendido);
+}
+function alternarObservacion() {
+  publicar(TOPICS.ctrlFoco, focoPrendido ? "OFF" : "ON");
+  if (!focoPrendido) $("camEstado").textContent = "Cámara: prendiendo foco, en un momento llega la foto...";
+}
+
+function mostrarEstado(msg) {
+  const box = $("vEstado");
+  box.textContent = msg;
+  box.className = "estado-box";
+  if (msg.includes("OPTIMA") || msg.includes("LISTA")) box.classList.add("verde");
+  else if (msg.includes("CALENTANDO")) box.classList.add("amarillo");
+  else if (msg.includes("ALERTA") || msg.includes("EXCESO") || msg.includes("SIN LECTURA")) box.classList.add("rojo");
+}
+
+let urlFotoAnterior = null;
+function mostrarFoto(payload) {
+  const blob = new Blob([payload], { type: "image/jpeg" });
+  const url = URL.createObjectURL(blob);
+  const img = $("foto");
+  img.onload = () => { if (urlFotoAnterior) URL.revokeObjectURL(urlFotoAnterior); urlFotoAnterior = url; };
+  img.src = url;
+  img.style.display = "block";
+  $("fotoTexto").style.display = "none";
+  $("fotoHora").textContent = "Última foto: " + new Date().toLocaleTimeString("es-MX") +
+                              " (" + (payload.length / 1024).toFixed(1) + " KB)";
+}
+
+// =====================================================================
+// 4. IA: PREDICCIÓN DE CUÁNDO ESTARÁ LISTA
+//    Usa regresión lineal (mínimos cuadrados) sobre el crecimiento
+//    de los últimos 2 horas para calcular la velocidad (% por minuto)
+//    y extrapolar cuándo llega al 100 %.
+// =====================================================================
+const VENTANA_MIN = 120;     // minutos de datos que usa el modelo
+const CADA_SEG    = 20;      // guardar un punto cada 20 seg (MQTT manda cada 3)
+let puntos = [];             // { t: ms, pct, temp }
+
+function agregarPunto(t, pct, temp, enVivo) {
+  const ultimo = puntos[puntos.length - 1];
+  // Si bajó mucho de golpe, la alimentaron: empezamos de cero
+  if (ultimo && pct < ultimo.pct - 25) puntos = [];
+  if (enVivo && ultimo && (t - ultimo.t) < CADA_SEG * 1000) return;
+  puntos.push({ t, pct, temp });
+  if (enVivo) predecir();
+}
+
+function nuevaAlimentacion() {
+  puntos = [];
+  predecir();
+}
+
+function regresionLineal(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) {
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    sxx += (xs[i] - mx) ** 2;
+    syy += (ys[i] - my) ** 2;
+  }
+  const m = sxx === 0 ? 0 : sxy / sxx;     // pendiente (% por minuto)
+  const b = my - m * mx;                    // intercepto
+  const r2 = (sxx === 0 || syy === 0) ? 0 : (sxy * sxy) / (sxx * syy);
+  return { m, b, r2 };
+}
+
+let prediccion = null;
+
+function predecir() {
+  $("iaN").textContent = puntos.length;
+  prediccion = null;
+
+  const ahora = Date.now();
+  const recientes = puntos.filter(p => ahora - p.t <= VENTANA_MIN * 60000);
+  const ultimo = puntos[puntos.length - 1];
+
+  if (ultimo && ultimo.pct >= 100) {
+    $("iaHora").textContent = "¡Lista!";
+    $("iaTexto").textContent = "La masa ya dobló su tamaño. Hora de hornear 🍞";
+    $("iaVel").textContent = "--"; $("iaConf").textContent = "--";
+    dibujarGrafica(); return;
+  }
+
+  const lapsoMin = recientes.length > 1 ? (recientes[recientes.length - 1].t - recientes[0].t) / 60000 : 0;
+  if (recientes.length < 5 || lapsoMin < 10) {
+    $("iaHora").textContent = "--:--";
+    $("iaTexto").textContent = "Necesito al menos 10 minutos de datos para predecir (" +
+                               Math.floor(lapsoMin) + " min juntados).";
+    $("iaVel").textContent = "--"; $("iaConf").textContent = "--";
+    dibujarGrafica(); return;
+  }
+
+  const t0 = recientes[0].t;
+  const xs = recientes.map(p => (p.t - t0) / 60000);
+  const ys = recientes.map(p => p.pct);
+  const { m, b, r2 } = regresionLineal(xs, ys);
+
+  $("iaVel").textContent = (m * 60).toFixed(1) + " %/h";
+  $("iaConf").textContent = r2 >= 0.8 ? "Alta" : r2 >= 0.5 ? "Media" : "Baja";
+
+  if (m <= 0.005) {   // menos de 0.3 % por hora = no está subiendo
+    $("iaHora").textContent = "--:--";
+    $("iaTexto").textContent = "La masa todavía no está subiendo. Revisa la temperatura o espera un rato.";
+    dibujarGrafica(); return;
+  }
+
+  const xAhora = (ultimo.t - t0) / 60000;
+  const pctAhora = m * xAhora + b;
+  const minutosFaltan = (100 - pctAhora) / m;
+  const horaLista = new Date(ultimo.t + minutosFaltan * 60000);
+
+  if (minutosFaltan > 48 * 60) {
+    $("iaHora").textContent = "+48 h";
+    $("iaTexto").textContent = "Va muy lento, a este ritmo tardaría más de 2 días.";
+    dibujarGrafica(); return;
+  }
+
+  prediccion = { desde: ultimo.t, pctDesde: pctAhora, hasta: horaLista.getTime() };
+
+  const h = Math.floor(minutosFaltan / 60), min = Math.round(minutosFaltan % 60);
+  $("iaHora").textContent = horaLista.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+  let texto = "Estará lista en aprox. " + (h > 0 ? h + " h " : "") + min + " min";
+  const temps = recientes.map(p => p.temp).filter(t => t != null);
+  if (temps.length) {
+    const prom = temps.reduce((a, b) => a + b, 0) / temps.length;
+    if (prom < 24) texto += " · La temperatura está baja, podría tardar más.";
+    else if (prom > 28) texto += " · Hace mucho calor, vigílala.";
+  }
+  $("iaTexto").textContent = texto;
+  dibujarGrafica();
+}
+
+// =====================================================================
+// 5. GRÁFICA (dibujada a mano en un canvas)
+// =====================================================================
+function dibujarGrafica() {
+  const canvas = $("grafica");
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 36, r: 10, t: 10, b: 24 };
+  const gw = W - pad.l - pad.r, gh = H - pad.t - pad.b;
+
+  // Ejes y líneas guía 0-100 %
+  ctx.font = "11px Segoe UI, sans-serif";
+  ctx.fillStyle = "#8a7358"; ctx.strokeStyle = "#e6d6bd"; ctx.lineWidth = 1;
+  for (let v = 0; v <= 100; v += 25) {
+    const y = pad.t + gh - (v / 100) * gh;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(v + "%", 4, y + 4);
+  }
+
+  if (puntos.length < 2) {
+    ctx.fillText("Sin datos suficientes todavía", pad.l + 10, pad.t + gh / 2);
+    return;
+  }
+
+  const tMin = puntos[0].t;
+  const tMax = Math.max(puntos[puntos.length - 1].t, prediccion ? prediccion.hasta : 0, tMin + 60000);
+  const X = t => pad.l + ((t - tMin) / (tMax - tMin)) * gw;
+  const Y = v => pad.t + gh - (Math.max(0, Math.min(100, v)) / 100) * gh;
+
+  // Datos reales
+  ctx.strokeStyle = "#c8893a"; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  puntos.forEach((p, i) => i ? ctx.lineTo(X(p.t), Y(p.pct)) : ctx.moveTo(X(p.t), Y(p.pct)));
+  ctx.stroke();
+
+  // Predicción
+  if (prediccion) {
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = "#4f8a4b"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(X(prediccion.desde), Y(prediccion.pctDesde));
+    ctx.lineTo(X(prediccion.hasta), Y(100));
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#4f8a4b";
+    ctx.beginPath(); ctx.arc(X(prediccion.hasta), Y(100), 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Horas de inicio y fin
+  const hora = t => new Date(t).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+  ctx.fillStyle = "#8a7358";
+  ctx.fillText(hora(tMin), pad.l, H - 6);
+  const txtFin = hora(tMax);
+  ctx.fillText(txtFin, W - pad.r - ctx.measureText(txtFin).width, H - 6);
+}
+
+window.addEventListener("resize", dibujarGrafica);
+
+// =====================================================================
+// 6. CARGAR HISTORIAL DE FIREBASE (para que la IA no empiece en cero)
+// =====================================================================
+async function cargarHistorial() {
+  try {
+    const url = FIREBASE_URL + '/masaviva/historial.json?orderBy="$key"&limitToLast=300';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const datos = await res.json();
+    if (!datos) return;
+
+    const hace8h = Date.now() - 8 * 3600 * 1000;
+    Object.values(datos)
+      .map(r => ({
+        t: new Date(String(r.fecha_hora).replace(" ", "T")).getTime(),  // hora local de México
+        pct: Number(r.crecimiento_pct),
+        temp: (r.temperatura_c != null && r.temperatura_c >= 0) ? Number(r.temperatura_c) : null,
+        dist: Number(r.distancia_cm)
+      }))
+      .filter(p => !isNaN(p.t) && p.t >= hace8h && p.dist > 0)
+      .sort((a, b) => a.t - b.t)
+      .forEach(p => agregarPunto(p.t, p.pct, p.temp, false));
+
+    predecir();
+  } catch (e) {
+    console.log("No se pudo leer el historial de Firebase:", e);
+    if (puntos.length === 0) {
+      $("iaTexto").textContent = "Sin historial guardado, usando solo los datos en vivo.";
+    }
+  }
+}
+
+cargarHistorial();
+dibujarGrafica();
+</script>
+</body>
+</html>
