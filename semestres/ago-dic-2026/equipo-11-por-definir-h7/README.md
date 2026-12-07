@@ -137,8 +137,11 @@ las carpetas docs/, hardware/, media/ y sprints/.
 
 ## 10. Reporte final
 
-Pendiente de incorporar el PDF final del equipo,
-incluidas las conclusiones individuales.
+El reporte final del proyecto NAUTILUS-V6 se encuentra disponible en la carpeta `docs/`.
+
+**Archivo:** `docs/Reporte_Final_NAUTILUS_V6.pdf`
+
+[Consultar reporte final de NAUTILUS-V6](https://github.com/Yohed-AI/SistemasProgramables/blob/ago-dic-2026/equipo-11/semestres/ago-dic-2026/equipo-11-por-definir-h7/docs/Reporte_Final_NAUTILUS_V6.pdf)
 
 ## 11. Video de demostración
 
