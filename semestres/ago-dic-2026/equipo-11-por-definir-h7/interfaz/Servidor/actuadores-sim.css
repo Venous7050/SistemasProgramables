@@ -1,0 +1,23 @@
+/*
+NAUTILUS-V6 | ENCABEZADO ACADEMICO
+Institucion: Tecnologico Nacional de Mexico, Campus Leon
+Materia: Sistemas Programables
+Periodo: Agosto - Diciembre 2026
+Proyecto: NAUTILUS-V6
+Equipo: 11
+Integrantes:
+  Gonzalez Valderrama Carla Navil
+  Torres Juarez Fabian
+  Campos Govea Johan Yohed
+Archivo: interfaz/Servidor/actuadores-sim.css
+*/
+
+/* Telemetría independiente; solo lectura, sin controles físicos. */
+.sim-actuadores {margin-top:16px; padding-bottom:14px;}
+.sim-act-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;}
+.sim-act-metric {padding:14px;background:rgba(123,161,198,.08);border:1px solid rgba(145,172,201,.16);border-radius:11px;display:grid;gap:7px;min-width:0;}
+.sim-act-metric span {font-size:12px;color:var(--muted,#9badc0);}
+.sim-act-metric strong {font-size:19px;overflow-wrap:anywhere;}
+.sim-act-detail {padding:0 16px;display:grid;gap:7px;font-size:13px;overflow-wrap:anywhere;}
+.sim-act-detail small {font-size:12px;color:var(--muted,#9badc0);}
+@media(max-width:520px){.sim-act-grid{grid-template-columns:1fr;}}

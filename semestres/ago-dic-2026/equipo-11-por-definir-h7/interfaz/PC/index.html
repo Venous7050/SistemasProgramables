@@ -1,0 +1,263 @@
+<!doctype html>
+<!--
+NAUTILUS-V6 | ENCABEZADO ACADEMICO
+Institucion: Tecnologico Nacional de Mexico, Campus Leon
+Materia: Sistemas Programables
+Periodo: Agosto - Diciembre 2026
+Proyecto: NAUTILUS-V6
+Equipo: 11
+Integrantes:
+  Gonzalez Valderrama Carla Navil
+  Torres Juarez Fabian
+  Campos Govea Johan Yohed
+Archivo: interfaz/PC/index.html
+-->
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111a">
+  <title>MAREA · Nautilus</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="../Servidor/dashboard.css">
+  <script src="../Servidor/dashboard.js" defer></script>
+  <link rel="stylesheet" href="../Servidor/vision.css">
+  <script src="../Servidor/vision.js" defer></script>
+  <link rel="stylesheet" href="../Servidor/actuadores-sim.css">
+  <script src="../Servidor/actuadores-sim.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#panel" aria-label="MAREA, panel de Nautilus">
+      <span class="brand-mark" data-icon="waves" aria-hidden="true"></span>
+      <span>MAREA</span>
+    </a>
+    <span class="topbar-title">Consola marina</span>
+    <span class="demo"><span class="dot"></span><span data-live="mode">Simulación</span></span>
+    <time class="clock" id="clock"></time>
+  </header>
+
+  <div class="shell">
+    <nav class="navigation" aria-label="Vistas">
+      <a href="#panel" aria-current="page" data-view="panel">
+        <span data-icon="grid" aria-hidden="true"></span>Panel
+      </a>
+      <a href="#control" data-view="control">
+        <span data-icon="control" aria-hidden="true"></span>Control
+      </a>
+    </nav>
+
+    <main class="workspace">
+      <section id="panel" aria-labelledby="panel-title">
+        <header class="page-heading">
+          <div>
+            <div class="title-line">
+              <h1 id="panel-title" tabindex="-1">Nautilus</h1>
+              <span class="connection" data-connection role="status"><span class="dot"></span><span>Enlace activo</span></span>
+            </div>
+            <p data-live="panelSubtitle">Panel de telemetría · Port Vell</p>
+          </div>
+          <div class="actions">
+            <button class="button secondary" id="export-log" type="button"><span data-icon="download" aria-hidden="true"></span>Exportar registro</button>
+            <a class="button primary" href="#control"><span data-icon="control" aria-hidden="true"></span>Abrir control</a>
+          </div>
+        </header>
+
+        <section class="metrics" aria-label="Telemetría de Nautilus">
+          <article class="card metric">
+            <div class="metric-label"><h2 data-live="tankLabel">Nivel de aceite</h2><span data-icon="oil" aria-hidden="true"></span></div>
+            <p class="reading"><strong data-live="tank">78</strong><span data-live="tankUnit">%</span></p>
+            <p class="detail" data-live="tankSource">Lectura simulada</p>
+          </article>
+          <article class="card metric">
+            <div class="metric-label"><h2>Velocidad</h2><span data-icon="speed" aria-hidden="true"></span></div>
+            <p class="reading"><strong id="panel-speed">0.0</strong><span id="panel-speed-unit">kn</span></p>
+            <p class="detail" data-speed-detail>0.0 km/h · Simulada</p>
+          </article>
+          <article class="card metric">
+            <div class="metric-label"><h2 data-live="headingLabel">Rumbo</h2><span data-icon="heading" aria-hidden="true"></span></div>
+            <p class="reading"><strong data-heading>128</strong><span data-direction>° SE</span></p>
+            <p class="detail" data-live="headingSource">GPS y brújula</p>
+          </article>
+          <article class="card metric proximity" id="proximity">
+            <div class="metric-label"><h2>Obstáculo más cercano</h2><span data-icon="radar" aria-hidden="true"></span></div>
+            <p class="reading"><strong data-distance>18</strong><span>m</span></p>
+            <p class="detail" data-obstacle-detail>Zona de precaución</p>
+          </article>
+          <article class="card metric inclination">
+            <header class="metric-label">
+              <h2>Inclinación</h2>
+              <span class="inclination-source" id="inclination-source">IMU simulada</span>
+            </header>
+            <dl class="inclination-axes">
+              <div>
+                <dt>Escora</dt>
+                <dd><strong id="roll-reading">7°</strong><span id="roll-detail">A estribor</span></dd>
+              </div>
+              <div>
+                <dt>Cabeceo</dt>
+                <dd><strong id="pitch-reading">3°</strong><span id="pitch-detail">Proa abajo</span></dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+
+        <div class="dashboard">
+          <article class="card" id="position-card">
+            <header class="card-heading">
+              <h2>Posición de la embarcación</h2>
+            </header>
+            <div class="position-media">
+              <img class="camera-image" src="faro-demo.png" alt="Faro blanco en el puerto">
+              <span class="position-tag">Imagen de demostración</span>
+            </div>
+            <footer class="position-footer">
+              <span class="coordinates"><span data-icon="pin" aria-hidden="true"></span><span id="coordinates">41.3758° N · 2.1824° E</span></span>
+              <span id="gps-summary">GPS ±1.2 m · 14 satélites</span>
+            </footer>
+          </article>
+
+          <article class="card systems">
+            <header class="card-heading">
+              <h2>Entorno y sistemas</h2>
+              <span class="system-icon" data-icon="shield" aria-hidden="true"></span>
+            </header>
+            <div class="obstacle-alert" data-alert>
+              <span data-icon="warning" aria-hidden="true"></span>
+              <div><strong data-alert-title>Objeto a 18 m por proa</strong><p data-alert-detail>Umbral de aviso: 20 m</p></div>
+            </div>
+            <ul class="system-list">
+              <li>
+                <span data-icon="pin" aria-hidden="true"></span>
+                <div><strong>GPS / GNSS</strong><span data-gps>Fijación 3D</span></div>
+                <span class="status-dot" data-system-dot aria-hidden="true"></span>
+              </li>
+              <li>
+                <span data-icon="radio" aria-hidden="true"></span>
+                <div><strong>Enlace de radio</strong><span data-radio>42 ms · −62 dBm</span></div>
+                <span class="status-dot" data-system-dot aria-hidden="true"></span>
+              </li>
+              <li>
+                <span data-icon="waves" aria-hidden="true"></span>
+                <div><strong>Propulsión</strong><span data-propulsion>Motores apagados</span></div>
+                <span class="status-dot" data-system-dot aria-hidden="true"></span>
+              </li>
+            </ul>
+            <footer class="system-footer"><span>Modo de navegación</span><strong data-navigation-mode>Manual</strong></footer>
+          </article>
+        </div>
+        <article class="card vision-card" aria-label="Visión artificial en tiempo real">
+          <header class="card-heading"><h2>Visión artificial en tiempo real</h2><span class="vision-state" id="vision-state">Sin transmisión</span></header>
+          <div class="vision-screen">
+            <img id="vision-live" alt="Video de la cámara procesado por YOLO; muestra rectángulos alrededor de posibles manchas" />
+            <div id="vision-placeholder" class="vision-placeholder">Inicia el módulo Python para visualizar las detecciones de aceite.</div>
+          </div>
+          <footer class="vision-footer">
+            <span id="vision-detections">Manchas visibles: —</span>
+            <span id="vision-confidence">Confianza: —</span>
+            <span>YOLO11n V4 · umbral 0.45 · solo monitoreo</span>
+          </footer>
+          <div class="vision-autonomia" id="vision-autonomia" aria-live="polite">
+            <strong>Autonomía simulada: desactivada</strong>
+            <span id="vision-autonomia-accion">Sin decisiones de navegación</span>
+            <small id="vision-autonomia-motivo">No se controla ningún actuador real.</small>
+          </div>
+        </article>
+        <article class="card sim-actuadores" id="sim-actuadores" aria-label="Telemetría de actuadores simulados">
+          <header class="card-heading">
+            <h2>Actuadores virtuales · MQTT</h2>
+            <span id="sim-act-estado" class="vision-state" role="status">Esperando simulador</span>
+          </header>
+          <div class="sim-act-grid">
+            <div class="sim-act-metric"><span>Motor izquierdo</span><strong id="sim-act-izquierdo">—</strong></div>
+            <div class="sim-act-metric"><span>Motor derecho</span><strong id="sim-act-derecho">—</strong></div>
+            <div class="sim-act-metric"><span>Servo de entrada</span><strong id="sim-act-servo">—</strong></div>
+            <div class="sim-act-metric"><span>Bomba de recolección</span><strong id="sim-act-bomba">—</strong></div>
+          </div>
+          <div class="sim-act-detail" aria-live="polite">
+            <strong id="sim-act-accion">Sin telemetría vigente</strong>
+            <small id="sim-act-info">Datos exclusivos de simulación. No reflejan actuadores físicos.</small>
+          </div>
+        </article>
+      </section>
+
+      <section id="control" aria-labelledby="control-title" hidden>
+        <header class="page-heading">
+          <div>
+            <div class="title-line">
+              <h1 id="control-title" tabindex="-1">Control de Nautilus</h1>
+              <span class="connection" data-connection role="status"><span class="dot"></span><span>Enlace activo</span></span>
+            </div>
+            <p data-live="controlSubtitle">Maniobras en modo simulado</p>
+          </div>
+          <a href="#panel" class="button secondary"><span data-icon="grid" aria-hidden="true"></span>Volver al panel</a>
+        </header>
+
+        <div class="control-layout">
+          <article class="card helm">
+            <header class="card-heading">
+              <h2>Mandos de navegación</h2>
+              <span class="system-icon" data-icon="control" aria-hidden="true"></span>
+            </header>
+            <div class="helm-readings">
+              <div><span id="helm-heading-label">Rumbo actual</span><strong><b data-heading>128</b>°</strong></div>
+              <div><span id="helm-speed-label">Velocidad actual</span><strong><b data-speed>0.0</b> <small>kn</small></strong></div>
+            </div>
+            <p class="command-status" id="command-status" role="status">Enciende un motor para habilitar los mandos.</p>
+            <div class="joysticks" role="group" aria-label="Joysticks de navegación">
+              <div class="joystick-column">
+                <h3 id="direction-label">Dirección</h3>
+                <div class="joystick" role="slider" tabindex="0" data-axis="direction"
+                     aria-labelledby="direction-label" aria-describedby="direction-help" aria-disabled="true"
+                     aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Neutro">
+                  <span class="guide guide-left" aria-hidden="true">←</span>
+                  <span class="guide guide-right" aria-hidden="true">→</span>
+                  <span class="knob" aria-hidden="true"></span>
+                </div>
+                <span id="direction-help" class="sr-only">Arrastra hacia los lados o mantén presionada la flecha izquierda o derecha. Suelta el mando para volver al centro.</span>
+              </div>
+              <div class="joystick-column">
+                <h3 id="throttle-label">Velocidad</h3>
+                <div class="joystick" role="slider" tabindex="0" data-axis="throttle"
+                     aria-orientation="vertical" aria-labelledby="throttle-label" aria-describedby="throttle-help" aria-disabled="true"
+                     aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Neutro">
+                  <span class="guide guide-up" aria-hidden="true">↑</span>
+                  <span class="guide guide-down" aria-hidden="true">↓</span>
+                  <span class="knob" aria-hidden="true"></span>
+                </div>
+                <span id="throttle-help" class="sr-only">Arrastra hacia arriba para avanzar o hacia abajo para retroceder. También puedes mantener presionadas las flechas arriba o abajo. Suelta el mando para volver al centro.</span>
+              </div>
+            </div>
+            <section class="propulsion" aria-labelledby="propulsion-title">
+              <h3 id="propulsion-title">Propulsión</h3>
+              <div class="motor-list">
+                <div class="motor-row" data-motor="left">
+                  <div><h4 class="motor-name">Motor izquierdo</h4><p class="motor-state" role="status">Apagado</p></div>
+                  <button class="button secondary motor-action" type="button" aria-label="Encender motor izquierdo">Encender</button>
+                </div>
+                <div class="motor-row" data-motor="right">
+                  <div><h4 class="motor-name">Motor derecho</h4><p class="motor-state" role="status">Apagado</p></div>
+                  <button class="button secondary motor-action" type="button" aria-label="Encender motor derecho">Encender</button>
+                </div>
+              </div>
+            </section>
+            <div class="helm-actions">
+              <button type="button" class="button stop full-width" id="stop-boat"><span data-icon="stop" aria-hidden="true"></span>Detener embarcación</button>
+              <button type="button" class="button secondary full-width" id="toggle-link">Simular pérdida de enlace</button>
+            </div>
+          </article>
+          <div class="control-navigation">
+            <div id="control-position-target"></div>
+            <div class="obstacle-alert" data-alert>
+              <span data-icon="warning" aria-hidden="true"></span>
+              <div><strong data-alert-title>Objeto a 18 m por proa</strong><p data-alert-detail>Umbral de aviso: 20 m</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer class="workspace-footer"><span>NAU-01</span><span id="last-update">Esperando telemetría</span></footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<!--
+NAUTILUS-V6 | ENCABEZADO ACADEMICO
+Institucion: Tecnologico Nacional de Mexico, Campus Leon
+Materia: Sistemas Programables
+Periodo: Agosto - Diciembre 2026
+Proyecto: NAUTILUS-V6
+Equipo: 11
+Integrantes:
+  Gonzalez Valderrama Carla Navil
+  Torres Juarez Fabian
+  Campos Govea Johan Yohed
+Archivo: interfaz/Movil/index.html
+-->
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b111a">
+  <title>MAREA · Nautilus móvil</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="../Servidor/dashboard.css">
+  <script src="../Servidor/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="phone">
+    <section id="panel" class="screen" aria-labelledby="panel-title">
+      <header class="panel-header">
+        <h1 class="brand" id="panel-title" tabindex="-1">
+          <span class="brand-icon" data-icon="waves" aria-hidden="true"></span>MAREA
+        </h1>
+        <span class="badge orange"><i class="dot" aria-hidden="true"></i><span data-live="mode">Demostración</span></span>
+      </header>
+
+      <main class="panel-content">
+        <div class="connection-row">
+          <span class="badge green" id="device-connection"><i class="dot" aria-hidden="true"></i><span data-live="connection">Conectado</span></span>
+        </div>
+
+        <section class="metrics" aria-label="Telemetría de Nautilus">
+          <article class="card metric">
+            <div class="metric-header"><h2 data-live="tankLabel">Nivel de aceite</h2><span data-icon="oil" aria-hidden="true"></span></div>
+            <p class="value"><strong data-live="tank">78</strong> <span data-live="tankUnit">%</span></p>
+            <p class="detail" data-live="tankSource"></p>
+          </article>
+          <article class="card metric">
+            <div class="metric-header"><h2>Velocidad</h2><span data-icon="speed" aria-hidden="true"></span></div>
+            <p class="value"><strong id="speed">3,2</strong> <span id="speed-unit">kn</span></p>
+            <p class="detail" id="speed-detail">5,9 km/h · Simulada</p>
+          </article>
+          <article class="card metric">
+            <div class="metric-header"><h2 data-live="headingLabel">Rumbo</h2><span data-icon="compass" aria-hidden="true"></span></div>
+            <p class="value"><strong id="heading">128</strong> <span id="heading-direction">° SE</span></p>
+            <p class="detail" data-live="headingSource">Curso simulado</p>
+          </article>
+          <article class="card metric caution" id="proximity">
+            <div class="metric-header"><h2>Obstáculo</h2><span data-icon="radar" aria-hidden="true"></span></div>
+            <p class="value"><strong data-live="distance">18</strong> <span>m</span></p>
+            <p class="detail" data-live="obstacleDetail">Por proa · Precaución</p>
+          </article>
+          <article class="card inclination">
+            <header class="metric-header">
+              <h2>Inclinación</h2>
+              <span class="inclination-source" id="inclination-source">IMU simulada</span>
+            </header>
+            <dl class="inclination-axes">
+              <div>
+                <dt>Escora</dt>
+                <dd><strong id="roll-reading">7°</strong><span id="roll-detail">A estribor</span></dd>
+              </div>
+              <div>
+                <dt>Cabeceo</dt>
+                <dd><strong id="pitch-reading">3°</strong><span id="pitch-detail">Proa abajo</span></dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+
+        <article class="card position">
+          <header class="position-header">
+            <h2>Posición GPS</h2>
+            <span data-live="gps">±1,2 m · 14 satélites</span>
+          </header>
+          <img class="position-image" src="faro-demo.png" width="1494" height="1053" alt="Imagen de demostración de un faro en el puerto">
+          <footer class="coordinates"><span data-icon="pin" aria-hidden="true"></span><span data-live="coordinates">41,3758° N · 2,1824° E</span></footer>
+        </article>
+
+        <a class="open-control" href="#control">
+          <span data-icon="control" aria-hidden="true"></span>
+          <span><strong>Abrir control de la embarcación</strong><small>Modo manual · Vista vertical</small></span>
+          <span class="open-arrow" data-icon="diagonal" aria-hidden="true"></span>
+        </a>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Navegación móvil">
+        <a href="#panel" aria-current="page"><span data-icon="grid" aria-hidden="true"></span>Panel</a>
+        <a href="#control"><span data-icon="control" aria-hidden="true"></span>Control</a>
+      </nav>
+    </section>
+
+    <section id="control" class="screen" aria-labelledby="control-title" hidden>
+      <header class="control-header">
+        <div class="control-topline">
+          <a href="#panel" class="back" aria-label="Volver al panel"><span data-icon="back" aria-hidden="true"></span></a>
+          <span class="breadcrumb">/ Control</span>
+          <span class="badge orange"><i class="dot" aria-hidden="true"></i>Manual</span>
+        </div>
+        <div class="control-subline">
+          <span class="demo-text" data-live="mode">Demostración</span>
+          <span class="badge green" id="movement-badge"><i class="dot" aria-hidden="true"></i><span id="movement-label">En reposo</span></span>
+          <span class="latency" data-live="transport">Simulado · 42 ms</span>
+        </div>
+      </header>
+
+      <main class="control-main">
+        <figure class="camera">
+          <img src="faro-demo.png" width="1494" height="1053" alt="Imagen de demostración de un faro en el puerto">
+          <figcaption class="coordinates" data-live="coordinates">41,3758° N · 2,1824° E</figcaption>
+        </figure>
+
+        <section class="helm" aria-labelledby="control-title">
+          <h1 id="control-title" tabindex="-1">Control de la embarcación</h1>
+          <p class="helm-description" id="helm-instructions">Enciende un motor para habilitar los mandos.</p>
+          <div class="helm-status" id="helm-status">
+            <i class="dot" aria-hidden="true"></i>
+            <strong id="command-state">En reposo</strong>
+            <span aria-hidden="true">·</span>
+            <span id="command-detail">Motores apagados</span>
+          </div>
+
+          <div class="joysticks">
+            <div class="joystick-column">
+              <h2 id="direction-label">Dirección</h2>
+              <div class="joystick" role="slider" tabindex="0" data-axis="direction"
+                   aria-labelledby="direction-label" aria-describedby="direction-help neutral-help"
+                   aria-disabled="true"
+                   aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Neutro">
+                <span class="guide guide-up" aria-hidden="true">↑</span>
+                <span class="guide guide-right" aria-hidden="true">→</span>
+                <span class="guide guide-down" aria-hidden="true">↓</span>
+                <span class="guide guide-left" aria-hidden="true">←</span>
+                <span class="knob" aria-hidden="true"></span>
+              </div>
+              <span id="direction-help" class="sr-only">Mantén presionada la flecha izquierda o derecha para girar.</span>
+            </div>
+            <div class="joystick-column">
+              <h2 id="throttle-label">Velocidad</h2>
+              <div class="joystick" role="slider" tabindex="0" data-axis="throttle"
+                   aria-orientation="vertical" aria-labelledby="throttle-label" aria-describedby="throttle-help neutral-help"
+                   aria-disabled="true"
+                   aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Neutro">
+                <span class="guide guide-up" aria-hidden="true">↑</span>
+                <span class="guide guide-right" aria-hidden="true">→</span>
+                <span class="guide guide-down" aria-hidden="true">↓</span>
+                <span class="guide guide-left" aria-hidden="true">←</span>
+                <span class="knob" aria-hidden="true"></span>
+              </div>
+              <span id="throttle-help" class="sr-only">Mantén presionada la flecha arriba para avanzar o abajo para retroceder.</span>
+            </div>
+          </div>
+          <section class="card propulsion" aria-labelledby="propulsion-title">
+            <h2 id="propulsion-title">Propulsión</h2>
+            <div class="motor-row" data-motor="left">
+              <div>
+                <h3 class="motor-name">Motor izquierdo</h3>
+                <p class="motor-state" role="status">Apagado</p>
+              </div>
+              <button class="motor-action" type="button" aria-label="Encender motor izquierdo">Encender</button>
+            </div>
+            <div class="motor-row" data-motor="right">
+              <div>
+                <h3 class="motor-name">Motor derecho</h3>
+                <p class="motor-state" role="status">Apagado</p>
+              </div>
+              <button class="motor-action" type="button" aria-label="Encender motor derecho">Encender</button>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="control-footer" id="neutral-help">Suelta los mandos para volver al punto neutro.</footer>
+    </section>
+  </div>
+</body>
+</html>

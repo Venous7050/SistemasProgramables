@@ -1,0 +1,78 @@
+MAREA / NAUTILUS — HISTORIAL Y DECISIONES IA
+
+Base actual: Firebase Realtime Database. Sus agrupaciones son nodos JSON,
+no colecciones de Firestore. La profesora permite Realtime Database.
+
+Estructura bajo /nautilus:
+  sensores/...              Estructura existente, incluido gps_neo6m.
+  actuadores/...            Estructura existente.
+  historialTelemetria/{pushId}
+    timestamp               Hora de guardado asignada por Firebase (Unix ms).
+    recibidoEn              Hora de recepción en Node.js (Unix ms).
+    dispositivo, origen     Identificación; origen actual: mqtt.
+    lectura                 Valores medidos normalizados. Ausentes = sin lectura.
+  decisionesIA/{timestampEvento}_{id}
+    timestamp               Hora de guardado asignada por Firebase (Unix ms).
+    timestampEvento         Hora de decisión informada por Python (Unix ms).
+    id                      Identificador estable del evento para reintentos.
+    accion, motivo, modelo  Decisión, explicación y modelo/regla que la produjo.
+    severidad               info, advertencia o critica.
+    confianza               Opcional, número de 0 a 1.
+    origen                  python-ia.
+    huella                  Control de duplicados/conflictos.
+
+Los nodos nuevos aparecen al guardar el primer registro. No se inventan muestras
+ni decisiones para llenar el panel. Regla de acceso público: read/write false.
+Solo Node.js utiliza la cuenta de servicio. El token de integración nunca debe
+incluirse en el HTML, JavaScript del navegador o capturas compartidas.
+
+HISTORIAL
+El servidor guarda como máximo una muestra de telemetría cada 5 segundos mientras
+hay lecturas vigentes. Se recuperan las últimas 300 muestras al abrir la página;
+la base conserva también las anteriores. Los filtros 30 minutos/24 horas actúan
+sobre esas 300 muestras, no descargan todo el historial. Cerrar la página no borra
+datos. Una caída de Firebase puede dejar huecos de telemetría: el muestreo se pausa
+y se informa en el dashboard. Las decisiones usan una cola persistente en Python.
+La gráfica no une huecos de más de 15 segundos ni campos sin lectura.
+La muestra actual procede del puente MQTT ya existente. La integración final del
+servidor Python con la telemetría de Node.js sigue pendiente según el diagrama.
+
+DECISIONES IA
+POST /api/ia/decisiones
+Authorization: Bearer <NAUTILUS_IA_TOKEN>
+Content-Type: application/json
+Campos JSON requeridos: id, timestampEvento, accion, motivo, modelo, severidad.
+confianza es opcional. Máximo 8 KiB. Respuestas: 201 guardada; 200 duplicada ya
+guardada; 400 datos inválidos; 401 token incorrecto; 409 id/fecha repetidos con otro
+contenido; 503 no confirmado (reintentar exactamente el mismo evento).
+El timestampEvento debe permanecer igual en cada reintento del mismo id.
+Este endpoint registra decisiones. No envía órdenes a motores.
+
+PYTHON
+ia_firebase.py usa solo bibliotecas estándar y guarda pendientes en SQLite fuera
+del proyecto, por defecto ~/.nautilus/decisiones-pendientes.sqlite3.
+Configura NAUTILUS_IA_TOKEN con el mismo valor de Servidor/.env de Node.js.
+Configura NAUTILUS_WEB_URL con la dirección del servidor Node.js. En una misma PC
+puede usarse http://127.0.0.1:8081. Fuera de una red de desarrollo utiliza HTTPS.
+
+En el módulo IA, crear una instancia de RegistroIA y llamar registrar(...) en CADA
+decisión real. Llamar reenviar_pendientes() periódicamente desde ese mismo hilo,
+capturar errores de red, esperar y reintentar. registrar() confirma solo la cola
+local; reenviar_pendientes() elimina de ella exclusivamente lo confirmado por Node.
+No compartir una instancia SQLite entre hilos sin sincronización.
+Probar el recorrido IA real → Python → Node.js → Firebase antes de la entrega.
+
+ALERTAS
+Dashboard: pérdida de telemetría, Firebase desconectado, fallo de guardado, IMU o
+GPS sin lectura vigente y obstáculo <= 20 m (umbral ya usado en la interfaz).
+Las decisiones muestran también la severidad indicada por IA y su fecha.
+Estos avisos no reemplazan la lógica de parada de la ESP32.
+
+CRITERIOS Y EVIDENCIA PARA ENTREGAR
+1. Proyecto y estructura: captura de Realtime Database y este esquema.
+2. Decisiones IA: ejecutar el modelo real, registrar varias decisiones, mostrar
+   timestamp de servidor y comprobar que reintentar una no la duplica.
+3. Dashboard: recibir sensores, acumular muestras, recargar y comprobar historial;
+   provocar una condición de alerta y comprobar actualización en PC y móvil.
+La preparación del software no demuestra por sí sola que el equipo físico y la IA
+ya envían datos reales. Esa prueba conjunta continúa pendiente.
