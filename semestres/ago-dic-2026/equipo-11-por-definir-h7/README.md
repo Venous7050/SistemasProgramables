@@ -1,11 +1,11 @@
-# NAUTILUS-V6 — Equipo 11
+# NAUTILUS — Equipo 11
 
 ## Proyecto final de Sistemas Programables
 
 **Institución:** Tecnológico Nacional de México, Campus León
 **Periodo:** Agosto–diciembre de 2026
 **Equipo:** 11
-**Proyecto:** NAUTILUS-V6
+**Proyecto:** NAUTILUS
 
 ## 1. Descripción
 
@@ -137,7 +137,7 @@ las carpetas docs/, hardware/, media/ y sprints/.
 
 ## 10. Reporte final
 
-El reporte final del proyecto NAUTILUS-V6 se encuentra disponible en la carpeta `docs/`.
+El reporte final del proyecto NAUTILUS se encuentra disponible en la carpeta `docs/`.
 
 **Archivo:** `docs/Reporte_Final_NAUTILUS_V6.pdf`
 
