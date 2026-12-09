@@ -1,0 +1,79 @@
+{
+  "_encabezado": {
+    "proyecto": "MasaViva - Incubadora inteligente de masa madre con IoT e IA",
+    "archivo": "docs/esquema_firebase.json",
+    "objetivo": "Mostrar la estructura de la Realtime Database de Firebase (masaviva-default-rtdb) con un ejemplo de cada nodo.",
+    "integrantes": [
+      "Juan Pablo Mateo Vázquez Ortega - No. control: 23240446",
+      "Diego Alejandro Morales Vega - No. control: 22240344",
+      "Christopher Leonardo Troncoso Ponce - No. control: 23240378"
+    ],
+    "materia": "Sistemas Programables - Instituto Tecnológico de León",
+    "grupo": "7D",
+    "maestra": "Tapia Ibarra Ma Verónica",
+    "fecha": "Diciembre 2026"
+  },
+  "masaviva": {
+    "estado_actual": {
+      "fecha_hora": "2026-12-02 13:05:30",
+      "temperatura_c": 25,
+      "humedad_pct": 60,
+      "luz_pct": 4,
+      "tapa": "CERRADA",
+      "distancia_cm": 12.0,
+      "crecimiento_pct": 50,
+      "calefactor_rele": "OFF",
+      "modo_rele": "AUTO",
+      "foco": "OFF",
+      "estado": "FERMENTACION OPTIMA (24-28C)"
+    },
+    "historial": {
+      "-OAbC123xyz": {
+        "fecha_hora": "2026-12-02 13:05:15",
+        "temperatura_c": 25,
+        "humedad_pct": 60,
+        "luz_pct": 4,
+        "tapa": "CERRADA",
+        "distancia_cm": 12.1,
+        "crecimiento_pct": 48,
+        "calefactor_rele": "OFF",
+        "modo_rele": "AUTO",
+        "foco": "OFF",
+        "estado": "FERMENTACION OPTIMA (24-28C)"
+      }
+    },
+    "ia": {
+      "prediccion_actual": {
+        "estado": "FERMENTANDO",
+        "modelo": "HuberRegressor",
+        "n": 42,
+        "velocidad_pct_h": 31.2,
+        "r2": 0.93,
+        "confianza": "Alta",
+        "pct_actual": 50.4,
+        "minutos_faltan": 95.4,
+        "hora_lista": "2026-12-02 14:41",
+        "hora_lista_ts": 1796236860000,
+        "temp_promedio": 25.1,
+        "mensaje": "Estará lista en aprox. 1 h 35 min",
+        "ts": 1796231130000
+      },
+      "historial": {
+        "-OAbD456uvw": {
+          "estado": "FERMENTANDO",
+          "minutos_faltan": 96.0,
+          "r2": 0.92,
+          "ts": 1796231070000
+        }
+      }
+    }
+  },
+  "_reglas_recomendadas": {
+    "rules": {
+      "masaviva": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}
