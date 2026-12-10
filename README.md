@@ -56,7 +56,7 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 | 02 | **LSM** | Interpretación en tiempo real | González Hernández Mayra Nayelli | [📁](semestres/ago-dic-2026/equipo-02-lsm) | CALIFICADO |
 | 03 | **AuraGuard** | Protección acceso ventana | García Hernández Victor · González Paulin Andre | [📁](semestres/ago-dic-2026/equipo-03-auraguard) | CALIFICADO |
 | 04 | **MasaViva** | Incubadora masa madre | Troncoso Ponce Christopher · Vázquez Ortega Juan Pablo | [📁](semestres/ago-dic-2026/equipo-04-masaviva) | PENDIENTE |
-| 05 | **MichiGate AI** | Puerta inteligente con collar | Hernández Nava Angel · Herrera Hermosillo Uriel | [📁](semestres/ago-dic-2026/equipo-05-michigate-ai) | PENDIENTE |
+| 05 | **MichiGate AI** | Puerta inteligente con collar | Hernández Nava Angel · Herrera Hermosillo Uriel | [📁](semestres/ago-dic-2026/equipo-05-michigate-ai) | CALIFICADO |
 | 06 | **MOTO SOS** | Casco de rescate inmediato | Fernández Guerrero Cristobal · García Silva Emmanuel · Martínez Coronado Alan | [📁](semestres/ago-dic-2026/equipo-06-motoSOS) | CALIFICADO |
 | 07 | **OMNISERVE** | Estación de bebidas | Anguiano Contreras Joshua · Méndez Martínez Diego | [📁](semestres/ago-dic-2026/equipo-07-omniserve) | CALIFICADO |
 | 08 | **PETCARE** | Estación alimento e hidratación mascotas | Flores Valencia Isaac · Padilla De La Cruz Brandon · Padilla López Lidia | [📁](semestres/ago-dic-2026/equipo-08-petcare) | CALIFICADO |
@@ -71,7 +71,7 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 | 12 | **AuraBot** | Monitoreo Ergonómico | Barroso García Braulio · Sandoval Cuevas Pedro · Taboada Ramírez Salvador | [📁](semestres/ago-dic-2026/equipo-12-aurabot) | CALIFICADO |
 | 13 | **BikeSafe** | Bici estacionamiento inteligente | Sandoval Cabrera Oscar · Talamantes Santiago Diego | [📁](semestres/ago-dic-2026/equipo-13-bikesafe) | CALIFICADO |
 | 14 | **EcoClasifica** | Basurero inteligente | Tiquet Andrade Ariel · Torres Rodríguez Franco | [📁](semestres/ago-dic-2026/equipo-14-ecoclasifica) | CALIFICADO |
-| 15 | **ElfFactory** | Villa navideña | Espinoza Ramírez Luis · Ramírez Bravo Fátima · Rodríguez Pérez Eduardo | [📁](semestres/ago-dic-2026/equipo-15-elffactory) | No entregaron |
+| 15 | **ElfFactory** | Villa navideña | Espinoza Ramírez Luis · Ramírez Bravo Fátima · Rodríguez Pérez Eduardo | [📁](semestres/ago-dic-2026/equipo-15-elffactory) | CALIFICADO |
 | 16 | **MARC5** | Manipulador 5 ejes | Hernández Hernández José Manuel · Sepúlveda Becerra Frida · Silva Sánchez Enrique | [📁](semestres/ago-dic-2026/equipo-16-marc5) | CALIFICADO |
 | 17 | **PIE DIAFOOT** | Detección de pie diabético | Ángeles Pérez Danna · López Estrada Andrea · Moreno Gómez Geovanni | [📁](semestres/ago-dic-2026/equipo-17-piediadiafoot) | CALIFICADO |
 | 18 | **SIPME** | Préstamo material electrónico | Ramírez Ramos Christian · Salcedo Olivares Fernando · Sánchez Arista Diego | [📁](semestres/ago-dic-2026/equipo-18-sipme) | CALIFICADO |
