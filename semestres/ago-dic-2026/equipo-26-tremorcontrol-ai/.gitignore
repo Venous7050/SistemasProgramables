@@ -1,0 +1,10 @@
+# Configuracion privada y datos biometricos
+config.json
+*.env
+*firebase-adminsdk*.json
+serviceAccountKey.json
+privado/
+.venv/
+__pycache__/
+*.pyc
+modelos/*.onnx

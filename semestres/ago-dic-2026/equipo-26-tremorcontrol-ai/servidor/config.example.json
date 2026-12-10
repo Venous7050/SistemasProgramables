@@ -1,0 +1,11 @@
+{
+  "serial_port": "COM6",
+  "serial_baud": 115200,
+  "camera": "esp32_cam",
+  "camera_url": "http://IP_DE_LA_CAM:8080",
+  "camera_token": "CAMBIAR_TOKEN",
+  "firebase_url": "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+  "face_threshold": 0.5,
+  "admin_password": "CAMBIAR",
+  "demo": false
+}

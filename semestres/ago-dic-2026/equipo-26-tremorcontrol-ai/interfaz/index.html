@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<!--
+ Proyecto: Cuchara estabilizadora | Equipo 26
+ Integrantes: Jorge Juan Antonio Flores Rodríguez (23241113); Brandon Imanol Ramírez López (23241111)
+ Objetivo: Tablero web para monitoreo, identificación facial y control autorizado.
+-->
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>Cuchara estabilizadora</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #0e1724;
+    color: #eaf2ff;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    font-size: 42px;
+    margin: 12px 0;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+p {
+    color: #a7b9ce;
+    line-height: 1.6;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card,
+.panel {
+    background: #152337;
+    border: 1px solid #29394d;
+    border-radius: 20px;
+    padding: 24px;
+}
+
+.value {
+    color: #79d9ce;
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 18px;
+    overflow-wrap: anywhere;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.status {
+    display: inline-block;
+    background: #20364a;
+    color: #8ee0cb;
+    padding: 12px 22px;
+    border-radius: 30px;
+}
+
+button {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    margin: 10px 0;
+    padding: 17px;
+    background: #25b89f;
+    color: #071b22;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #263c53;
+    color: #eaf2ff;
+}
+
+button.danger {
+    background: #913949;
+    color: white;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+input[type="text"] {
+    width: 100%;
+    background: #0e1724;
+    color: white;
+    border: 1px solid #415468;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 16px;
+    margin: 12px 0;
+}
+
+label {
+    display: block;
+    margin: 12px 0;
+    line-height: 1.6;
+}
+
+.camera {
+    background: #0b1320;
+    border: 1px solid #34465c;
+    border-radius: 15px;
+    margin: 18px 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a7b9ce;
+}
+
+.camera img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+canvas {
+    width: 100%;
+    height: 340px;
+}
+
+.success {
+    color: #6de3ad;
+}
+
+.error {
+    color: #ff8b8b;
+}
+
+.warning {
+    color: #edc779;
+}
+
+#mensaje {
+    line-height: 1.5;
+    font-weight: bold;
+}
+
+@media(max-width: 1100px) {
+
+    .cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+}
+
+@media(max-width: 700px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <p>Equipo 26 · Sistemas Programables</p>
+
+    <h1>Cuchara estabilizadora</h1>
+
+    <p>
+        Monitoreo de estabilización y acceso asistido
+    </p>
+
+    <span class="status" id="conexion">
+
+        Esperando ESP32
+
+    </span>
+
+</header>
+
+<section class="cards">
+
+    <div class="card">
+
+        Inclinación X
+
+        <div class="value" id="x">--</div>
+
+    </div>
+
+    <div class="card">
+
+        Inclinación Y
+
+        <div class="value" id="y">--</div>
+
+    </div>
+
+    <div class="card">
+
+        Movimiento
+
+        <div class="value" id="movimiento">--</div>
+
+    </div>
+
+    <div class="card">
+
+        Distancia
+
+        <div class="value" id="distancia">--</div>
+
+    </div>
+
+    <div class="card">
+
+        Servo X / Y
+
+        <div class="value" id="servos">--</div>
+
+    </div>
+
+    <div class="card">
+
+        Estado de cuchara
+
+        <div class="value" id="estado">--</div>
+
+    </div>
+
+</section>
+
+<section class="grid">
+
+    <div class="panel">
+
+        <h2>Movimiento en tiempo real</h2>
+
+        <canvas id="grafica"></canvas>
+
+        <p>
+
+            <span style="color:#79d9ce">
+                ● Eje X
+            </span>
+
+            <span style="color:#80aaff">
+                ● Eje Y
+            </span>
+
+        </p>
+
+        <p id="sensores">
+
+            Esperando sensores
+
+        </p>
+
+        <p id="pwm">
+
+            PWM inactivo
+
+        </p>
+
+        <p id="pulsos">
+
+            Pulsos X / Y: --
+
+        </p>
+
+        <p id="firebase">
+
+            Firebase: Esperando
+
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Identificación del usuario</h2>
+
+        <p>
+
+            ESP32-CAM conectada mediante Wi-Fi.
+            Disponible antes de autorizar la cuchara.
+
+        </p>
+
+        <button id="abrir"
+        onclick="abrirCamara()">
+
+            Abrir cámara
+
+        </button>
+
+        <button class="secondary"
+        id="cerrar"
+        onclick="cerrarCamara()">
+
+            Cerrar cámara
+
+        </button>
+
+        <div class="camera">
+
+            <span id="placeholder">
+
+                Cámara cerrada
+
+            </span>
+
+            <img id="imagen" hidden>
+
+        </div>
+
+        <p id="fps">
+
+            Cámara detenida
+
+        </p>
+
+        <div id="mensaje" class="warning">
+
+            ACCESO BLOQUEADO
+
+        </div>
+
+        <input type="text"
+        id="nombre"
+        placeholder="Nombre del usuario">
+
+        <label>
+
+            <input type="checkbox" id="consentimiento">
+
+            Acepto registrar o reconocer mi rostro localmente.
+
+        </label>
+
+        <label>
+
+            <input type="checkbox" id="guardarFoto">
+
+            Acepto guardar mi fotografía y nombre en Firebase.
+
+        </label>
+
+        <label>
+
+            <input type="checkbox" id="guardarMovimiento">
+
+            Acepto guardar mi historial de movimientos.
+
+        </label>
+
+        <button id="registrar"
+        onclick="registrar()">
+
+            Tomar y registrar rostro
+
+        </button>
+
+        <button id="reconocer"
+        onclick="reconocer()">
+
+            Reconocer rostro y autorizar
+
+        </button>
+
+        <button class="secondary"
+        id="manual"
+        onclick="autorizarManual()">
+
+            Autorizar manualmente
+
+        </button>
+
+        <button class="danger"
+        id="terminar"
+        onclick="terminar()">
+
+            Finalizar sesión
+
+        </button>
+
+        <div id="fotoGuardada"></div>
+
+    </div>
+
+</section>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+let camara = false;
+
+let ocupado = false;
+
+let solicitud = null;
+
+let ultimoFrame = null;
+
+let ultimaTelemetria = {};
+
+let conectado = false;
+
+let generacion = 0;
+
+let puntosX = [];
+
+let puntosY = [];
+
+let ultimoTimestamp = 0;
+
+let contadorFPS = 0;
+
+let inicioFPS = performance.now();
+
+// ======================================================
+// SOLICITUDES
+// ======================================================
+
+async function api(ruta, datos = null) {
+
+    const opciones = {
+
+        cache: "no-store"
+
+    };
+
+    if (datos !== null) {
+
+        opciones.method = "POST";
+
+        opciones.headers = {
+
+            "Content-Type": "application/json"
+
+        };
+
+        opciones.body = JSON.stringify(datos);
+
+    }
+
+    const respuesta = await fetch(
+        ruta,
+        opciones
+    );
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok || resultado.error) {
+
+        throw new Error(
+            resultado.error || "Error de conexión"
+        );
+
+    }
+
+    return resultado;
+
+}
+
+// ======================================================
+// MENSAJES
+// ======================================================
+
+function mensaje(texto, clase = "warning") {
+
+    el("mensaje").textContent = texto;
+
+    el("mensaje").className = clase;
+
+}
+
+// ======================================================
+// BOTONES
+// ======================================================
+
+function botones() {
+
+    const activa = Boolean(
+
+        ultimaTelemetria.autorizado
+
+        || ultimaTelemetria.sesion
+
+    );
+
+    el("abrir").disabled = (
+
+        ocupado || !conectado || activa || camara
+
+    );
+
+    el("cerrar").disabled = (
+
+        ocupado || !camara
+
+    );
+
+    el("manual").disabled = (
+
+        ocupado || !conectado || activa
+
+    );
+
+    el("terminar").disabled = (
+
+        ocupado || !conectado || !activa
+
+    );
+
+    el("registrar").disabled = (
+
+        ocupado
+
+        || activa
+
+        || !camara
+
+        || !ultimoFrame?.rostro_detectado
+
+    );
+
+    el("reconocer").disabled = (
+        el("registrar").disabled
+    );
+
+}
+
+// ======================================================
+// CAMARA EN VIVO
+// ======================================================
+
+function abrirCamara() {
+
+    if (camara || ocupado) return;
+
+    camara = true;
+
+    generacion++;
+
+    ultimoFrame = null;
+
+    contadorFPS = 0;
+
+    inicioFPS = performance.now();
+
+    mensaje("Iniciando cámara...");
+
+    botones();
+
+    visualizar(generacion);
+
+}
+
+async function visualizar(id) {
+
+    if (!camara || generacion !== id) return;
+
+    try {
+
+        solicitud = api(
+            "/api/camara/preview",
+            {}
+        );
+
+        const frame = await solicitud;
+
+        if (!camara || generacion !== id) return;
+
+        ultimoFrame = frame;
+
+        el("imagen").src = frame.imagen;
+
+        el("imagen").hidden = false;
+
+        el("placeholder").hidden = true;
+
+        mensaje(
+
+            frame.mensaje,
+
+            frame.rostro_detectado
+                ? "success"
+                : "warning"
+
+        );
+
+        contadorFPS++;
+
+        const segundos = (
+            performance.now() - inicioFPS
+        ) / 1000;
+
+        if (segundos >= 2) {
+
+            el("fps").textContent = (
+
+                "Vista en vivo · "
+
+                + (contadorFPS / segundos).toFixed(1)
+
+                + " FPS"
+
+            );
+
+            contadorFPS = 0;
+
+            inicioFPS = performance.now();
+
+        }
+
+    } catch (error) {
+
+        if (camara && generacion === id) {
+
+            mensaje(error.message, "error");
+
+            el("fps").textContent =
+                "Reconectando cámara...";
+
+        }
+
+    } finally {
+
+        solicitud = null;
+
+        botones();
+
+        if (camara && generacion === id) {
+
+            setTimeout(
+
+                () => visualizar(id),
+
+                150
+
+            );
+
+        }
+
+    }
+
+}
+
+// ======================================================
+// DETENER SOLICITUDES DE IMAGEN
+// ======================================================
+
+async function pausarCamara() {
+
+    camara = false;
+
+    generacion++;
+
+    const pendiente = solicitud;
+
+    if (pendiente) {
+
+        try {
+
+            await pendiente;
+
+        } catch (_) {
+
+        }
+
+    }
+
+}
+
+function ocultarCamara() {
+
+    el("imagen").hidden = true;
+
+    el("imagen").removeAttribute("src");
+
+    el("placeholder").hidden = false;
+
+    el("placeholder").textContent =
+        "Cámara cerrada";
+
+    el("fps").textContent =
+        "Cámara detenida";
+
+}
+
+// ======================================================
+// CERRAR CAMARA
+// ======================================================
+
+async function cerrarCamara() {
+
+    if (ocupado) return;
+
+    ocupado = true;
+
+    botones();
+
+    try {
+
+        await pausarCamara();
+
+        await api(
+            "/api/camara/cerrar",
+            {}
+        );
+
+        ultimoFrame = null;
+
+        ocultarCamara();
+
+        mensaje("Cámara cerrada");
+
+    } catch (e) {
+
+        mensaje(e.message, "error");
+
+    } finally {
+
+        ocupado = false;
+
+        botones();
+
+    }
+
+}
+
+// ======================================================
+// DATOS DE USUARIO
+// ======================================================
+
+function datosUsuario() {
+
+    return {
+
+        nombre: el("nombre").value.trim(),
+
+        consentimiento:
+            el("consentimiento").checked,
+
+        firebase:
+            el("guardarFoto").checked,
+
+        guardar:
+            el("guardarFoto").checked,
+
+        guardar_movimiento:
+            el("guardarMovimiento").checked,
+
+        frame_id:
+            ultimoFrame?.frame_id
+
+    };
+
+}
+
+// ======================================================
+// REGISTRO
+// ======================================================
+
+async function registrar() {
+
+    const datos = datosUsuario();
+
+    if (!datos.nombre) {
+
+        mensaje("Escribe tu nombre", "error");
+
+        return;
+
+    }
+
+    if (!datos.consentimiento) {
+
+        mensaje(
+            "Marca el consentimiento",
+            "error"
+        );
+
+        return;
+
+    }
+
+    await ejecutar(
+
+        "/api/registrar",
+
+        datos,
+
+        false
+
+    );
+
+}
+
+// ======================================================
+// RECONOCIMIENTO
+// ======================================================
+
+async function reconocer() {
+
+    const datos = datosUsuario();
+
+    if (!datos.consentimiento) {
+
+        mensaje(
+            "Marca el consentimiento facial",
+            "error"
+        );
+
+        return;
+
+    }
+
+    await ejecutar(
+
+        "/api/reconocer",
+
+        datos,
+
+        true
+
+    );
+
+}
+
+// ======================================================
+// AUTORIZACION MANUAL
+// ======================================================
+
+async function autorizarManual() {
+
+    await ejecutar(
+
+        "/api/manual",
+
+        {},
+
+        true
+
+    );
+
+}
+
+// ======================================================
+// FINALIZAR
+// ======================================================
+
+async function terminar() {
+
+    await ejecutar(
+
+        "/api/terminar",
+
+        {},
+
+        false
+
+    );
+
+}
+
+// ======================================================
+// EJECUTAR OPERACIONES
+// ======================================================
+
+async function ejecutar(ruta, datos, autorizacion) {
+
+    if (ocupado) return;
+
+    ocupado = true;
+
+    botones();
+
+    try {
+
+        await pausarCamara();
+
+        mensaje("Procesando solicitud...");
+
+        const resultado = await api(
+
+            ruta,
+
+            datos
+
+        );
+
+        ocultarCamara();
+
+        ultimoFrame = null;
+
+        if (resultado.match === false) {
+
+            mensaje(
+
+                "ACCESO DENEGADO",
+
+                "error"
+
+            );
+
+        } else if (autorizacion) {
+
+            mensaje(
+
+                "ACCESO PERMITIDO · "
+
+                + (resultado.nombre || "Manual")
+
+                + " · Estabilización activa",
+
+                "success"
+
+            );
+
+        } else {
+
+            mensaje(
+
+                resultado.mensaje,
+
+                "success"
+
+            );
+
+        }
+
+        if (resultado.foto_id) {
+
+            const img = document.createElement("img");
+
+            img.src = (
+
+                "/api/foto/"
+
+                + resultado.foto_id
+
+            );
+
+            img.style.width = "140px";
+
+            img.style.borderRadius = "10px";
+
+            el("fotoGuardada").replaceChildren(img);
+
+            if (datos.firebase) {
+
+                const texto = document.createElement("p");
+
+                texto.textContent = resultado.firebase_guardado
+
+                    ? "Fotografía guardada en Firebase"
+
+                    : "Fotografía local. Envío a Firebase pendiente.";
+
+                el("fotoGuardada").append(texto);
+
+            }
+
+        }
+
+    } catch (error) {
+
+        mensaje(error.message, "error");
+
+        ocultarCamara();
+
+    } finally {
+
+        ocupado = false;
+
+        botones();
+
+    }
+
+}
+
+// ======================================================
+// ACTUALIZAR TELEMETRIA
+// ======================================================
+
+async function actualizar() {
+
+    try {
+
+        const estado = await api("/api/estado");
+
+        const t = estado.telemetria || {};
+
+        ultimaTelemetria = t;
+
+        conectado = estado.en_linea;
+
+        el("conexion").textContent = conectado
+
+            ? "ESP32 conectada"
+
+            : "ESP32 desconectada";
+
+        el("firebase").textContent = (
+
+            "Firebase: "
+
+            + (
+
+                estado.firebase
+
+                ? "Registrando"
+
+                : "Sin conexión"
+
+            )
+
+        );
+
+        if (conectado) {
+
+            el("x").textContent =
+                Number(t.x || 0).toFixed(2) + "°";
+
+            el("y").textContent =
+                Number(t.y || 0).toFixed(2) + "°";
+
+            el("movimiento").textContent =
+
+                Number(t.movimiento || 0).toFixed(1)
+                + " °/s";
+
+            el("distancia").textContent = t.distancia < 0
+
+                ? "Sin eco"
+
+                : Number(t.distancia).toFixed(1) + " cm";
+
+            el("servos").textContent =
+
+                Math.round(t.servo_x || 0)
+
+                + "° / "
+
+                + Math.round(t.servo_y || 0)
+
+                + "°";
+
+            el("estado").textContent =
+                t.estado || "BLOQUEADO";
+
+            el("sensores").textContent =
+
+                "MPU: "
+
+                + (t.comunicacion ? "OK" : "Sin señal")
+
+                + " · Mano: "
+
+                + (t.mano ? "Sí" : "No")
+
+                + " · PIR: "
+
+                + (t.pir ? "Movimiento" : "Sin movimiento");
+
+            el("pwm").textContent =
+
+                "PWM: "
+
+                + (t.servos_activos ? "ACTIVO" : "INACTIVO")
+
+                + " · Frecuencia X/Y: "
+
+                + (t.frecuencia_x ?? "--")
+
+                + " / "
+
+                + (t.frecuencia_y ?? "--")
+
+                + " Hz";
+
+            el("pulsos").textContent =
+
+                "Pulsos X/Y: "
+
+                + (t.pulso_x ?? "--")
+
+                + " / "
+
+                + (t.pulso_y ?? "--")
+
+                + " µs · Duty: "
+
+                + (t.duty_x ?? 0)
+
+                + " / "
+
+                + (t.duty_y ?? 0);
+
+            if (t.timestamp !== ultimoTimestamp) {
+
+                ultimoTimestamp = t.timestamp;
+
+                puntosX.push(Number(t.x || 0));
+
+                puntosY.push(Number(t.y || 0));
+
+                if (puntosX.length > 100) {
+
+                    puntosX.shift();
+
+                    puntosY.shift();
+
+                }
+
+            }
+
+            dibujar();
+
+            if (t.autorizado && camara) {
+
+                await pausarCamara();
+
+                ocultarCamara();
+
+            }
+
+        }
+
+    } catch (error) {
+
+        conectado = false;
+
+        el("conexion").textContent =
+            "Servidor desconectado";
+
+    } finally {
+
+        botones();
+
+        setTimeout(actualizar, 250);
+
+    }
+
+}
+
+// ======================================================
+// GRAFICA
+// ======================================================
+
+function dibujar() {
+
+    const canvas = el("grafica");
+
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = canvas.clientWidth;
+
+    canvas.height = 340;
+
+    const w = canvas.width;
+
+    const h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "#34495d";
+
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+
+        const yy = i * h / 4;
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, yy);
+
+        ctx.lineTo(w, yy);
+
+        ctx.stroke();
+
+    }
+
+    const limite = Math.max(
+
+        15,
+
+        ...puntosX.map(Math.abs),
+
+        ...puntosY.map(Math.abs)
+
+    );
+
+    function linea(datos, color) {
+
+        ctx.strokeStyle = color;
+
+        ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+
+        datos.forEach((valor, i) => {
+
+            const xx = i * w / Math.max(
+
+                1,
+
+                datos.length - 1
+
+            );
+
+            const yy = h / 2
+
+                - valor / limite
+
+                * h * 0.45;
+
+            if (i === 0) {
+
+                ctx.moveTo(xx, yy);
+
+            } else {
+
+                ctx.lineTo(xx, yy);
+
+            }
+
+        });
+
+        ctx.stroke();
+
+    }
+
+    linea(puntosX, "#79d9ce");
+
+    linea(puntosY, "#80aaff");
+
+}
+
+botones();
+
+actualizar();
+
+</script>
+
+</body>
+
+</html>
