@@ -71,15 +71,15 @@ Sensores (PIR / Ultrasónico / IR)
 
 *Montaje de componentes en protoboard para validación de hardware (Sprint 1).*
 
-![Circuito del Sprint 1](docs/evidencias/circuito_sprint1.png)
+![Circuito del Sprint 1](evidencias/Cicuito.jpeg)
 
 *Integración de las dos placas: ESP32 de sensores/actuadores + ESP32-CAM (Sprint 2).*
 
-![Montaje Sprint 2](docs/evidencias/montaje_sprint2.png)
+![Montaje Sprint 2](evidencias/MontajeSprint2.jpeg)
 
 *Carcasa final ensamblada en madera con sensor PIR, ultrasónico HC-SR04, ESP32-CAM, foco disuasivo de 127 V AC y tercera ESP32 con servomotor MG995 de 360° para la persiana, alimentados por 3 Powerbanks independientes.*
 
-![Carcasa Final](docs/evidencias/carcasa_final.png)
+![Carcasa Final](evidencias/carcasafina.jpeg)
 
 ---
 
@@ -87,11 +87,11 @@ Sensores (PIR / Ultrasónico / IR)
 
 *Panel web en vivo mostrando telemetría de sensores, estado de nodos y reconocimiento positivo de usuario autorizado.*
 
-![Panel Web Autorizado](docs/evidencias/panel_autorizado.png)
+![Panel Web Autorizado](evidencias/PanelAutorizado.jpeg)
 
 *Detección de intruso por la IA, activación automática de alarma (foco 127 V AC + descenso de persiana) y registro en el historial de evidencias en Firebase.*
 
-![Panel Web Intruso](docs/evidencias/panel_intruso.png)
+![Panel Web Intruso](evidencias/Panelintruso.jpeg)
 
 ---
 
