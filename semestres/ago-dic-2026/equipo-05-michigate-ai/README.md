@@ -74,29 +74,9 @@
 ##  Estructura del Repositorio
 
 ```text
-equipo-05-michigate-ai/
-├── firmware/
-│   ├── esp32_cam/
-│   │   └── main.py                 # Firmware MicroPython para captura RGB565 y envío MQTT
-│   └── esp32_devkit/
-│       └── main.py                 # Firmware MicroPython para RC522, servo, LED RGB y buzzer
-├── servidor/
-│   └── ia/
-│       ├── detectar_gato.py        # Servidor principal: MQTT + OpenCV + YOLOv8 + Firebase
-│       ├── yolov8n.pt              # Pesos del modelo preentrenado YOLOv8 Nano
-│       ├── firebase-key.json       # Credenciales privadas de Firebase (ignorado en Git)
-│       ├── log_decisiones.txt      # Registro local de auditoría de eventos
-│       └── capturas/               # Evidencia fotográfica de detecciones
-├── michigate-app/
-│   ├── App.js                      # Interfaz móvil desarrollada en React Native / Expo
-│   ├── package.json                # Dependencias de la aplicación móvil
-│   └── ...
-├── scripts/
-│   ├── iniciar_michigate.bat       # Lanzador general (Mosquitto + Servidor IA + App Expo)
-│   ├── iniciar_ia.bat              # Lanzador directo del servidor de visión artificial
-│   └── iniciar_app.bat             # Lanzador directo de la aplicación móvil
-├── .gitignore                      # Exclusión de credenciales, entornos virtuales y caché
-└── README.md                       # Documentación del proyecto
+- `HAL/`: Firmware embebido en MicroPython para ESP32 DevKit (sensores y cerradura 12 V) y cámara ESP32-WROVER.
+- `Servidor/`: Broker Eclipse Mosquitto (`mosquitto.conf`), servidor de visión artificial YOLOv8n (`ia/detectar_gato.py`) y dependencias (`requirements.txt`).
+- `Interfaz/`: Aplicación multiplataforma (React Native + Expo) para monitoreo y control remoto vía MQTT.
 ```
 
 ---
