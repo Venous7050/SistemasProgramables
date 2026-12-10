@@ -1,0 +1,16 @@
+# ==============================================================================
+# Proyecto:    MasaViva - Incubadora inteligente de masa madre con IoT e IA
+# Archivo:     requirements.txt
+# Objetivo:    Dependencias del Servidor de IA (Python 3.10 o más nuevo).
+# Integrantes: Juan Pablo Mateo Vázquez Ortega       No. control: 23240446
+#              Diego Alejandro Morales Vega          No. control: 22240344
+#              Christopher Leonardo Troncoso Ponce   No. control: 23240378
+# Materia:     Sistemas Programables - Instituto Tecnológico de León
+# Grupo:       7D            Maestra: Tapia Ibarra Ma Verónica
+# Fecha:       Diciembre 2026
+# ==============================================================================
+# Instalar con:  pip install -r requirements.txt
+paho-mqtt>=2.0
+requests>=2.31
+numpy>=1.26
+scikit-learn>=1.4
