@@ -1,8 +1,42 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/logos/banner-oscuro.png">
+    <img src="media/logos/banner-claro.png" alt="BikeSafe — Sistema de vigilancia y alarma para bicicletas" width="100%">
+  </picture>
+</p>
+
 # BikeSafe — Sistema de vigilancia y alarma para bicicletas
 
-![Estado](https://img.shields.io/badge/estado-entrega%20final-blue)
-![Semestre](https://img.shields.io/badge/semestre-ago--dic--2026-blue)
-![Materia](https://img.shields.io/badge/materia-Sistemas%20Programables-orange)
+<p align="center">
+  <img src="https://img.shields.io/badge/estado-concluido-2F6B4F" alt="Estado: concluido">
+  <img src="https://img.shields.io/badge/semestre-ago--dic--2026-2F4A6D" alt="Semestre ago-dic 2026">
+  <img src="https://img.shields.io/badge/Hall%20of%20Fame-mejor%20video-8A6A1F" alt="Hall of Fame: mejor video">
+  <br>
+  <img src="https://img.shields.io/badge/ESP32-MicroPython-1E293B" alt="ESP32 MicroPython">
+  <img src="https://img.shields.io/badge/IA-YOLOv5s-1E293B" alt="YOLOv5s">
+  <img src="https://img.shields.io/badge/MQTT-HMAC--SHA256-1E293B" alt="MQTT firmado">
+  <img src="https://img.shields.io/badge/Firebase-Firestore-1E293B" alt="Firestore">
+  <img src="https://img.shields.io/badge/Telegram-bot-1E293B" alt="Bot de Telegram">
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/apiuT5FEq6o"><b>▶ Video (5:45)</b></a> ·
+  <a href="docs/BikeSafe_Reporte_final.pdf"><b>Reporte final</b></a> ·
+  <a href="#️-arquitectura-del-sistema">Arquitectura</a> ·
+  <a href="#️-hardware">Hardware</a> ·
+  <a href="#-demostración">Galería</a> ·
+  <a href="docs/REVISION.md">Revisiones</a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/apiuT5FEq6o"><img src="https://img.youtube.com/vi/apiuT5FEq6o/maxresdefault.jpg" width="80%" alt="Ver el video demostrativo de BikeSafe en YouTube"></a>
+  <br><sub><b>Video demostrativo (5:45)</b> · clic en la imagen para verlo en YouTube</sub>
+</p>
+
+<p align="center">
+  <img src="media/portada-prototipo.jpg" width="100%" alt="BikeSafe montado en la bicicleta: vista lateral, detalle de la caja y carcasa con el LED verde">
+  <br><sub><b>Prototipo final</b> · sujeto al cuadro con abrazaderas · carcasa impresa en 3D (PETG)</sub>
+</p>
 
 > **Semestre:** ago-dic-2026
 > **Materia:** Sistemas Programables — ISC TecNM León
@@ -15,6 +49,17 @@
 | Diego Josué Talamantes Santiago | 23240355 | 🔩 Hardware/Carcasa/Montaje · 📝 Documentación | [@josuegoku2203-creator](https://github.com/josuegoku2203-creator) |
 
 > 📋 **Revisiones de la maestra:** cada observación y lo que se cambió está en [docs/REVISION.md](docs/REVISION.md).
+
+---
+
+## 📑 Contenido
+
+| | | |
+|---|---|---|
+| [📌 Descripción general](#-descripción-general) | [🛠️ Hardware](#️-hardware) | [📱 Bot de Telegram](#-bot-de-telegram-componente-no-convencional) |
+| [🏗️ Arquitectura](#️-arquitectura-del-sistema) | [💻 Software y firmware](#-software-y-firmware) | [🔥 Esquema Firebase](#-esquema-firebase) |
+| [🔒 Seguridad y privacidad](#-seguridad-y-privacidad-de-las-fotos) | [🧠 Inteligencia artificial](#-inteligencia-artificial) | [⚠️ Retos técnicos](#️-retos-técnicos-encontrados) |
+| [🎥 Demostración y galería](#-demostración) | [📋 Tabla HAL](#-hal--hardware-abstraction-layer) | [🙏 Créditos](#-créditos-y-agradecimientos) |
 
 ---
 
@@ -293,7 +338,10 @@ Sin placas: `python simular_placas.py ../media/ia-deteccion-persona.jpg`. Con `?
 |---|---|
 | ![protoboard](media/montaje-protoboard-pruebas.jpg) | ![interior](media/interior-caja-armado.jpg) |
 
----|---|---|---|
+### Versión anterior (antes de la revisión del 25 de noviembre)
+
+| Prototipo (frente) | Interior con Dupont | En operación | Telegram: cable cortado |
+|---|---|---|---|
 | ![frontal](media/prototipo-frontal.jpg) | ![interna](media/prototipo-interno-dupont.jpg) | ![operacion](media/sistema-operacion.jpg) | ![telegram](media/telegram-demo-cable-cortado.jpg) |
 
 > La foto del interior es de la versión anterior, con Dupont sueltos (lo que observó la maestra). En la versión final la protoboard va fija dentro de la caja, con cable rígido y cinchos (ver *Montaje*).
@@ -427,6 +475,27 @@ Antes de cargarlo a las placas, el firmware se probó en una **simulación** con
 | 2 · CAM + IA | Cámara publica frames cifrados, IA de personas, la ESP32 decide | ✅ YOLOv5 probado con fotos reales |
 | 3 · Firebase + carcasa | Firestore en las 2 direcciones, dashboard con control, carcasa | ✅ Firebase y dashboard · ✅ carcasa impresa · 🟡 montaje fijo y obturador · ⏭️ soldadura (siguiente paso) |
 | 4 · Final | Video, reporte PDF, fotos de la versión final | ✅ Video en YouTube, reporte final en `docs/` y fotos del prototipo final |
+
+---
+
+## 🎨 Identidad visual
+
+El logotipo es el mismo del dashboard: una **rueda con un escudo** al centro, en la paleta del panel (`#2F4A6D` acento · `#1E293B` tinta · `#E2E8F0` claro). Todos los archivos están en [`media/logos/`](media/logos/), en SVG (vectorial, con el texto convertido a trazos) y PNG.
+
+| Marca | Logo (fondo claro) | Logo (fondo oscuro) |
+|:---:|:---:|:---:|
+| <img src="media/logos/bikesafe-marca.svg" width="72" alt="Marca BikeSafe"> | <img src="media/logos/bikesafe-logo.svg" height="56" alt="Logo BikeSafe"> | <img src="media/logos/muestra-logo-oscuro.png" height="84" alt="Logo BikeSafe para fondo oscuro"> |
+| `bikesafe-marca.svg` · `bikesafe-marca-512.png` | `bikesafe-logo.svg` · `.png` | `bikesafe-logo-oscuro.svg` · `.png` |
+
+Tipografía del logo: **Inter Display SemiBold** (SIL Open Font License).
+
+---
+
+## 🙏 Créditos y agradecimientos
+
+- **Mtra. Ma. Verónica Tapia Ibarra**, por las revisiones del proyecto y el préstamo de sensores, actuadores y del lector RFID.
+- **Gael**, por imprimir en 3D la carcasa de BikeSafe.
+- Modelo de detección **YOLOv5s** de [Ultralytics](https://github.com/ultralytics/yolov5) (licencia AGPL-3.0), entrenado en COCO.
 
 ---
 
