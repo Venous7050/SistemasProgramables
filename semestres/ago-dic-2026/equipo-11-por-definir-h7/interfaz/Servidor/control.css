@@ -1,0 +1,46 @@
+/*
+NAUTILUS-V6 | ENCABEZADO ACADEMICO
+Institucion: Tecnologico Nacional de Mexico, Campus Leon
+Materia: Sistemas Programables
+Periodo: Agosto - Diciembre 2026
+Proyecto: NAUTILUS-V6
+Equipo: 11
+Integrantes:
+  Gonzalez Valderrama Carla Navil
+  Torres Juarez Fabian
+  Campos Govea Johan Yohed
+Archivo: interfaz/Servidor/control.css
+*/
+
+.remote-session { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; text-align: left; }
+.remote-session > span, .remote-feedback { color: var(--muted, #a4b6c8); font-size: 13px; line-height: 1.5; }
+.remote-button { min-height: 44px; padding: 10px 14px; border: 1px solid #405469; border-radius: 9px; background: #1a2a3b; color: #e8eff7; font: 600 14px/1.3 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.remote-button:hover:not(:disabled) { border-color: #ff914d; }
+.remote-button:disabled, .motor-action:disabled { opacity: .5; cursor: default; }
+.power-limit { display: grid; gap: 8px; margin: 16px 0 20px; text-align: left; font-size: 13px; color: var(--muted, #a4b6c8); }
+.power-limit > span { display: flex; justify-content: space-between; gap: 16px; }
+.power-limit output { color: #ff914d; font-variant-numeric: tabular-nums; }
+.power-limit input { width: 100%; min-height: 28px; accent-color: #ff914d; cursor: pointer; }
+.power-limit input:disabled { cursor: default; }
+.pump-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; border-top: 1px solid var(--border, #2a4054); margin-top: 4px; padding: 14px 0 10px; text-align: left; }
+.pump-row h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.pump-row p { margin: 4px 0 0; color: var(--muted, #a4b6c8); font-size: 13px; }
+.pump-row p.running { color: #63d9bd; }
+.pump-row .remote-button { color: #111c25; border-color: #ff914d; background: #ff914d; }
+.servo-card { margin-top: 12px; padding: 14px; border: 1px solid var(--border, #2a4054); border-radius: 10px; background: var(--page, #0b1724); text-align: left; }
+.servo-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.servo-heading h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.servo-heading p { margin: 4px 0 0; color: var(--muted, #a4b6c8); font-size: 13px; }
+.servo-heading p.running { color: #63d9bd; }
+.servo-heading output { color: #ff914d; font: 650 22px/1.2 "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.servo-label { display: block; margin: 14px 0 5px; color: var(--muted, #a4b6c8); font-size: 12px; }
+.servo-card input[type="range"] { display: block; width: 100%; min-height: 30px; margin: 0; accent-color: #ff914d; cursor: pointer; }
+.servo-card input[type="range"]:disabled { cursor: default; }
+.servo-scale { display: flex; justify-content: space-between; color: var(--muted, #a4b6c8); font-size: 11px; }
+.servo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.servo-actions .servo-move { color: #111c25; border-color: #ff914d; background: #ff914d; }
+.servo-note { margin: 10px 0 0; color: var(--muted, #a4b6c8); font-size: 11px; line-height: 1.4; }
+.remote-stop { display: block; width: 100%; margin-top: 16px; color: #ff9b9b; border-color: #79444a; background: #3b252d; }
+.remote-feedback { margin: 10px 0 0; min-height: 20px; text-align: left; }
+.remote-button:focus-visible, .power-limit input:focus-visible, .servo-card input:focus-visible { outline: 2px solid #ff914d; outline-offset: 3px; }
+@media (max-width: 360px) { .remote-session { gap: 8px; } .pump-row { gap: 6px; } .remote-button { padding-inline: 10px; } }

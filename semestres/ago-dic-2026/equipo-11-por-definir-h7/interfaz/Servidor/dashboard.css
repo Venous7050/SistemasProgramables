@@ -1,0 +1,47 @@
+/*
+NAUTILUS-V6 | ENCABEZADO ACADEMICO
+Institucion: Tecnologico Nacional de Mexico, Campus Leon
+Materia: Sistemas Programables
+Periodo: Agosto - Diciembre 2026
+Proyecto: NAUTILUS-V6
+Equipo: 11
+Integrantes:
+  Gonzalez Valderrama Carla Navil
+  Torres Juarez Fabian
+  Campos Govea Johan Yohed
+Archivo: interfaz/Servidor/dashboard.css
+*/
+
+.history-dashboard { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr); gap:16px; margin-top:20px; min-width:0; }
+.history-dashboard .history-card { background:var(--surface,#111c2a); border:1px solid var(--border,#263648); border-radius:16px; padding:20px; min-width:0; }
+.history-dashboard h2 { font-size:16px; font-weight:650; margin:0; }
+.history-dashboard h3 { font-size:13px; margin:0 0 6px; }
+.history-dashboard p { margin:6px 0 0; }
+.history-dashboard .history-muted { color:var(--muted,#9badc0); font-size:12px; }
+.history-dashboard .history-head { display:flex; justify-content:space-between; align-items:start; gap:12px; flex-wrap:wrap; }
+.history-dashboard .history-controls { display:flex; gap:12px; flex-wrap:wrap; margin:18px 0 8px; }
+.history-dashboard label { display:grid; gap:5px; color:var(--muted,#9badc0); font-size:12px; flex:1; min-width:100px; }
+.history-dashboard select { width:100%; font:inherit; color:var(--text,#ecf2f8); background:#0b111a; border:1px solid var(--border,#263648); border-radius:8px; padding:9px; }
+.history-dashboard .history-badge { color:#66dcc2; background:#15332f; border-radius:20px; padding:5px 10px; font-size:11px; }
+.history-dashboard .history-badge.waiting { color:#f7c264; background:#382f20; }
+.history-dashboard .history-plot { min-height:235px; display:grid; place-items:center; margin:12px 0; }
+.history-dashboard svg { width:100%; height:auto; overflow:visible; }
+.history-dashboard .history-empty { text-align:center; color:var(--muted,#9badc0); font-size:13px; padding:32px 12px; }
+.history-dashboard .history-stat { color:var(--orange,#ff904d); font:600 24px var(--mono,monospace); }
+.history-dashboard .history-alerts { list-style:none; padding:0; margin:16px 0 0; display:grid; gap:9px; }
+.history-dashboard .history-alerts li { padding:11px 12px; border-radius:9px; font-size:13px; background:#192b33; border-left:3px solid #66dcc2; }
+.history-dashboard .history-alerts li.warning { background:#382f20; border-color:#f7c264; }
+.history-dashboard .history-alerts li.critical { background:#3b242b; border-color:#ff9a98; }
+.history-dashboard .history-decisions { grid-column:1/-1; }
+.history-dashboard .history-decisions ol { list-style:none; padding:0; margin:16px 0 0; display:grid; gap:10px; max-height:340px; overflow:auto; }
+.history-dashboard .history-decisions li { padding:14px; border:1px solid var(--border,#263648); border-radius:10px; overflow-wrap:anywhere; }
+.history-dashboard .history-decision-title { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:14px; }
+.history-dashboard time { color:var(--muted,#9badc0); font-size:12px; }
+.history-dashboard details { margin-top:12px; font-size:12px; color:var(--muted,#9badc0); }
+.history-dashboard summary { cursor:pointer; padding:6px 0; }
+.history-dashboard table { width:100%; border-collapse:collapse; margin-top:8px; text-align:left; }
+.history-dashboard th,.history-dashboard td { padding:8px 4px; border-bottom:1px solid var(--border,#263648); }
+.phone .history-dashboard { grid-template-columns:minmax(0,1fr); margin:0; }
+.phone .history-dashboard .history-card { padding:14px; }
+.phone .history-dashboard .history-plot { min-height:170px; }
+@media(max-width:850px) { .history-dashboard { grid-template-columns:minmax(0,1fr); } }
