@@ -99,7 +99,8 @@ Sensores (PIR / Ultrasónico / IR)
 
 *Consola de Mosquitto mostrando los tópicos de sensores, estado y cámara.*
 
-![Consola MQTT](docs/evidencias/consola_mqtt.png)
+![Consola MQTT](evidencias/s2_cam_mqtt.jpg)
+
 
 *Salida del servidor ( `servidor/logs/decisiones.log` ) durante la validación biométrica:*
 
