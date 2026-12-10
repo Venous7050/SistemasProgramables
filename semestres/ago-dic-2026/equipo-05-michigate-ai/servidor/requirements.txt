@@ -1,0 +1,5 @@
+ultralytics
+opencv-python
+numpy
+paho-mqtt
+firebase-admin
