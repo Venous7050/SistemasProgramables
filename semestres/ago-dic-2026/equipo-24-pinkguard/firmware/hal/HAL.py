@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   HAL.py
 # Objetivo:  Actuar como la capa de abstracción de hardware (HAL) del sistema
 # Equipo:    Montoya Chávez Ángel Eduardo

@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   Modelo.py
 # Objetivo:  Representar el modelo de datos
 # Equipo:    Montoya Chávez Ángel Eduardo

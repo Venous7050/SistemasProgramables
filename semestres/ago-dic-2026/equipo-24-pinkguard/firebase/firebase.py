@@ -1,3 +1,14 @@
+# ============================================
+# Proyecto:  PinkGuard
+# Archivo:   firebase.py
+# Objetivo:  Enviar las lecturas a la BD en Firebase.
+# Equipo:    Montoya Chávez Ángel Eduardo
+#            Rios López Jeremhy Damián
+#            Torres Romero Yóscar Yemmen
+# Materia:   Sistemas Programables — ISC TecNM León
+# Semestre:  ago-dic-2026
+# ============================================
+
 import paho.mqtt.client as mqtt
 import firebase_admin
 from firebase_admin import credentials, db

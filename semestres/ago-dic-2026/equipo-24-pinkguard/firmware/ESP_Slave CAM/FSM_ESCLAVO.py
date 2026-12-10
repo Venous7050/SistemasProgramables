@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   FSM_ESCLAVO.py
 # Objetivo:  Implementar la Máquina de Estados Finitos (FSM) para controlar la captura, procesamiento y envío de imágenes de la cámara
 # Equipo:    Montoya Chávez Ángel Eduardo

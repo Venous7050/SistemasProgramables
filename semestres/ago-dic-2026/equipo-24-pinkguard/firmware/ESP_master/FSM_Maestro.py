@@ -1,5 +1,5 @@
 # ============================================
-# Proyecto:  Pink Ward Sentinel
+# Proyecto:  PinkGuard
 # Archivo:   FSM_Maestro.py
 # Objetivo:  Implementar la Máquina de Estados Finitos (FSM) que controla la lógica central del sistema
 # Equipo:    Montoya Chávez Ángel Eduardo
