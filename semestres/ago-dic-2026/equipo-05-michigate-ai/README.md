@@ -9,6 +9,9 @@
 
 **MichiGate AI** es un prototipo IoT de control de acceso automatizado para mascotas que combina **identificación por radiofrecuencia (RFID)** con **visión por computadora (YOLOv8)**. A diferencia de las puertas convencionales para mascotas que dependen únicamente de un collar o sensor de proximidad, MichiGate aplica una **doble validación en tiempo real**: la cerradura electromecánica de **solenoide de 12 V** se libera exclusivamente cuando detecta un llavero/collar RFID autorizado **y** confirma visualmente la presencia del gato frente a la cámara.
 
+**Link al video demostrativo en YouTube**
+https://youtu.be/Wxtsijrmyqo?si=CmBahX_3Vx5Av03e
+
 ---
 
 ## Características Principales
@@ -203,8 +206,8 @@ npm install
 
 Proyecto desarrollado por el **Equipo 05** para la asignatura de **Sistemas Programables** (Semestre Agosto – Diciembre 2026).
 
-- **Hernández Nava Angel Ricardo**
-- **Herrera Hermosillo Uriel Sebastián**
+- **Hernández Nava Angel Ricardo 23240358**
+- **Herrera Hermosillo Uriel Sebastián 23240359**
 - **Carrera:** Ingeniería en Sistemas Computacionales
 - **Institución:** Tecnológico Nacional de México (TecNM) — Instituto Tecnológico de León
 
