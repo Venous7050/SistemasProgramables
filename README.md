@@ -37,9 +37,8 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 | **MOTO SOS** — Casco de rescate inmediato | Alan Mauricio Martínez Coronado · Emmanuel Alejandro García Silva · Cristobal Guerrero Fernandez | [▶️ Ver video](https://www.youtube.com/watch?v=hwcKtMKxxhQ) |
 | **CineSphere 4D** — Efectos de cine 4D en casa | Gabriel Enrique Aguirre García · Cristofer Haret Becerra Godinez · Héctor Daniel Ramos López | [▶️ Ver video](https://youtu.be/OZ1dtufWd1c) |
 | **MARC-5** — Manipulador de 5 ejes que apila piezas | José Manuel Hernández Hernández · Frida Paulina Sepúlveda Becerra · Enrique Silva Sánchez | [▶️ Ver video](https://youtu.be/TKl-KPCkeFw) |
-| **BikeSafe** 🎬 *Mención especial: mejor video* — Sistema de vigilancia y alarma para bicicletas | Oscar Sandoval Cabrera · Diego Josué Talamantes Santiago | [▶️ Ver video](https://youtu.be/apiuT5FEq6o) |
-|----------🎬 *Mención especial: mejor reporte* — ---s | -- | [--- |
-|----------🎬 *Mención especial: mejor repositorio* — ---s | -- | [--- |
+| **OmniDock** 🎬 *Mención especial: mejor reporte* — Alcancía inteligente con IA y huella biométrica | Israel Domínguez Zendejas · Jesús Fernández Olmos · Emilio Uriel Rocha Manzano | [📄 Ver reporte](https://github.com/vetapia/SistemasProgramables/blob/main/semestres/ago-dic-2026/equipo-23-omnidock/docs/OmniDock%20%E2%80%94%20Reporte%20Final-FN.pdf) |
+| **SafeDrop IA** 🎬 *Mención especial: mejor repositorio* — Buzón inteligente | Alan Medina Rivas · Víctor Hugo Ojeda Cabrera | [💻 Ver repositorio](https://github.com/vetapia/SistemasProgramables/tree/main/semestres/ago-dic-2026/equipo-09-safedrop) |
 
 
 ---
