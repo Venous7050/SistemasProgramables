@@ -31,7 +31,7 @@ problemas reales de **inclusión social y computación cognitiva**, integrando:
 ---
 ## 🏆 Hall of Fame — Proyectos destacados (Obtendrán 5 puntos extra sobre su calificación final)
 
-*Se actualiza al cierre de cada semestre.*
+*Se actualiza al cierre de cada semestre. Los puntos ya se aplicaron en CETECH*
 | Proyecto | Integrantes | Video |
 |---|---|---|
 | **MOTO SOS** — Casco de rescate inmediato | Alan Mauricio Martínez Coronado · Emmanuel Alejandro García Silva · Cristobal Guerrero Fernandez | [▶️ Ver video](https://www.youtube.com/watch?v=hwcKtMKxxhQ) |
