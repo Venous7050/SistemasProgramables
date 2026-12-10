@@ -30,6 +30,10 @@ SG90: GPIO23, 50 Hz, 1600 µs apertura, 1400 µs cierre, 700 ms de movimiento y 
 
 
 
+**Relación entre antecedentes V3 y arquitectura V5 vigente.** Las secciones históricas V3 describen las primeras integraciones de sensores, MQTT, cámara, detección de personas, almacenamiento e interfaz; se mantienen como evidencia del proceso de desarrollo, no como instrucciones de instalación actuales. La integración V5 conserva esa base de hardware y la cámara V3.7, incorpora el consumo de pases QR de un solo uso en SQLite, la autorización de apertura con reto fresco y HMAC-SHA256, la confirmación del depósito con peso estable y la cancelación del bloqueo si el paquete se retira. También integra el registro de visitas, evidencias y entregas en Firestore y el dashboard local del puerto 8083. Para reproducir la entrega se debe utilizar la arquitectura vigente de [resultados.md](resultados.md) y el [manual de instalación](manual_instalacion.md), no los comandos, puertos o firmware de las versiones históricas. Los resultados de V3 y V5 corresponden a sus respectivas etapas de validación.
+
+**Comprobación de Firebase (9 de diciembre de 2026):** el equipo compartió una captura de la base (default) en Firebase Console. Las reglas visibles coinciden con [firestore.rules](../firebase/firestore.rules), sin considerar comentarios. La evidencia permite confirmar la equivalencia del contenido, no la fecha ni el estado de publicación de la versión activa. Véase [registro de verificación](../firebase/esquema.md#comprobación-visual-de-reglas-en-firebase-console--9-de-diciembre-de-2026). No se modificaron ni desplegaron reglas durante esta revisión.
+
 ## Índice
 
 1. Portada e índice

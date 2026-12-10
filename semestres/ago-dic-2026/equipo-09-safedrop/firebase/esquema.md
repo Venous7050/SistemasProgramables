@@ -23,6 +23,12 @@ Los campos pueden ser nulos cuando falta una lectura vigente. `fecha_pc` es fech
 
 [reglas.json](reglas.json) documenta la política de referencia y [firestore.rules](firestore.rules) contiene reglas restrictivas de ejemplo. No son una exportación de las reglas activas ni se han desplegado desde este repositorio. El acceso del servidor usa Firebase Admin SDK y credenciales fuera del repositorio. El dashboard consulta por medio del servidor local, no del SDK cliente. No publicar la clave ni abrir reglas para permitir lecturas públicas.
 
+### Comprobación visual de reglas en Firebase Console — 9 de diciembre de 2026
+
+El 9 de diciembre de 2026, el equipo aportó una captura de Firebase Console de la base (default). La comparación visual confirmó que el contenido mostrado coincide con firestore.rules, excepto los comentarios de identificación: rules_version = '2', coincidencia recursiva de documentos y allow read, write: if false;. La captura no muestra la fecha de publicación ni identifica de forma independiente la versión activa; no se realizó un despliegue ni una consulta autenticada de la versión publicada. 
+
+Para repetir la verificación del estado publicado, en Firebase Console, seleccionar el proyecto SafeDrop y la base Cloud Firestore (default), abrir la pestaña Reglas y comparar el contenido **publicado** con [firestore.rules](firestore.rules). Deben coincidir la versión 2 y la regla recursiva que deniega lecturas y escrituras de clientes (`allow read, write: if false;`). No confundir cambios sin publicar con reglas activas. Si hay diferencias, revisar con el responsable del proyecto antes de publicar; no se realizaron cambios en la consola durante esta revisión. Registrar fecha y evidencia sin credenciales. La confirmación no puede inferirse de que el dashboard funcione: Admin SDK usa IAM y no está sujeto a estas reglas de cliente. Referencia: [Firebase — administrar reglas](https://firebase.google.com/docs/rules/manage-deploy?hl=es).
+
 ## Ensayo V4 opcional (no cambia V3)
 
 `visitas_v4_ensayo/{id}`: inicio, estado, fotos (metadatos), cantidad_imagenes, equipo, ensayo.

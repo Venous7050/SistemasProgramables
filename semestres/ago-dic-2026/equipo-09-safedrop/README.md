@@ -107,9 +107,13 @@ Configurar las credenciales privadas de Firebase, Wi-Fi y la clave del servo seg
 
 **1. Levantar el broker MQTT** (en una terminal aparte, si no está activo como servicio):
 
-```bash
-mosquitto
+Desde `servidor/`, con el firewall limitado a las ESP32 y una red privada aislada:
+
+```powershell
+mosquitto -c ".\mosquitto.conf" -v
 ```
+
+La [configuración de referencia y política de acceso](servidor/README.md#broker-mqtt-de-laboratorio-windows) explica el listener TCP 1883 y el acceso sin autenticación MQTT en laboratorio. No utilizar en una red pública; las plantillas declaran `MQTT_USER = None` y `MQTT_PASS = None`.
 
 El lanzador verifica el puerto 1883 e intenta iniciar el servicio de Windows si es necesario. No iniciar una segunda instancia.
 

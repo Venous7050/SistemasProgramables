@@ -30,7 +30,6 @@ firebase_key*.json
 serviceAccountKey*.json
 SafeDrop_privado/
 prueba_firebase.py
-monitor_firebase.py
 monitor_firebase_v2.py
 
 # Dashboard anterior conservado como respaldo local

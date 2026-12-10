@@ -14,5 +14,9 @@
 WIFI_SSID = "NOMBRE_DE_TU_WIFI"
 WIFI_PASSWORD = "CONTRASENA_WIFI"
 BROKER_IP = "192.168.1.100"  # Reemplazar por la IPv4 de la PC
-# Copiar la linea real generada por preparar_clave_v50.py. Nunca publicar la clave.
+# Broker de laboratorio sin autenticacion MQTT; None desactiva usuario y clave.
+MQTT_USER = None
+MQTT_PASS = None
+# El firmware de control actual se conecta sin usuario ni clave MQTT.
+# Copiar la linea real generada por servidor/preparar_clave.py. Nunca publicar la clave.
 SERVO_KEY_HEX = ""

@@ -9,6 +9,8 @@ MQTT y las imágenes no tienen cifrado extremo a extremo; el reto HMAC protege
 la orden y respuesta del servo, no el transporte de cámara ni el resto de
 telemetría. No es un sistema de seguridad de producción.
 
+0. Preparar el broker con la [configuración de referencia y política de acceso](../servidor/README.md#broker-mqtt-de-laboratorio-windows). Copiar las plantillas [HAL](../firmware/hal/config.example.py) y [cámara](../firmware/cam/config.example.py) como config.py privados en sus placas, completar Wi-Fi e IP local y conservar MQTT_USER y MQTT_PASS en None para el modo de laboratorio. No sustituir una clave del servo existente. No exponer TCP 1883 fuera de la red aislada.
+
 1. Detener las cuatro ventanas anteriores. Desalimentar el SG90 durante
    actualización. Guardar copia privada del main.py actual de la ESP32 control.
 2. Actualizar Git. Desde servidor, ejecutar:

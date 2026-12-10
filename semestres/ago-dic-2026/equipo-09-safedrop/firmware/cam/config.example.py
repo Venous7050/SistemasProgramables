@@ -16,6 +16,9 @@
 WIFI_SSID = "TU_WIFI"
 WIFI_PASSWORD = "TU_PASSWORD"
 BROKER_IP = "192.168.1.100"  # IPv4 de la PC con Mosquitto
+# Broker de laboratorio sin autenticacion MQTT; None desactiva usuario y clave.
+MQTT_USER = None
+MQTT_PASS = None
 # Solo para volver a ejecutar el firmware TCP antiguo si se necesita:
 SERVER_IP = BROKER_IP
 SERVER_PORT = 5000
